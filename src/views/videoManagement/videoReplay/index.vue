@@ -46,11 +46,11 @@
         <el-select
           v-model="curPark"
           placeholder="请选择停车场"
-          clearable
           @change="parkChange"
           class="filter-item"
           style="width: 200px"
         >
+          <!-- clearable -->
           <el-option
             v-for="item in parkingList"
             :key="item.id"
@@ -84,59 +84,70 @@
             style="width: 200px"
             @treeItemSelect="treeItemSelect"
           ></DistrictTree> -->
-            <div class="equipment_list-title">道闸设备</div>
-            <el-checkbox-group
-              v-model="checkList"
-              v-if="fareGateSearchList.length"
-            >
-              <el-checkbox
-                v-for="(e, i) in fareGateSearchList"
-                :key="i"
-                :label="e.deviceId"
-                :disabled="e.state != 1"
-                v-show="getShow(e)"
-                @change="checkCamera(e)"
-                class="equipment_check"
+            <div class="equipment_list-title" @click="fareGateChange">
+              道闸设备
+              <i class="el-icon-caret-bottom" v-if="fareGateShow"></i
+              ><i class="el-icon-caret-top" v-else></i>
+            </div>
+            <div :style="!fareGateShow ? 'display:none' : 'display:block'">
+              <el-checkbox-group
+                v-model="checkList"
+                v-if="fareGateSearchList.length"
               >
-                <div
-                  :class="e.state == 1 ? 'equipment_type' : 'equipment_type2'"
+                <el-checkbox
+                  v-for="(e, i) in fareGateSearchList"
+                  :key="i"
+                  :label="e.deviceId"
+                  :disabled="e.state != 1"
+                  v-show="getShow(e)"
+                  @change="checkCamera(e)"
+                  class="equipment_check"
                 >
-                  <div class="equipment_ball"></div>
-                  <svg-icon icon-class="camera" class="equipment_icon" />
-                  <div class="equipment_name">{{ e.deviceName }}</div>
-                </div>
-              </el-checkbox>
-            </el-checkbox-group>
-            <div v-else class="equipment_list_none">暂无数据</div>
-            <div class="equipment_list-title">监控设备</div>
-            <el-checkbox-group
-              v-model="checkList"
-              v-if="monitorSearchList.length"
-            >
-              <el-checkbox
-                v-for="(e, i) in monitorSearchList"
-                :key="i"
-                :label="e.deviceId"
-                :disabled="e.state != 1"
-                v-show="getShow(e)"
-                @change="checkCamera(e)"
-                class="equipment_check"
+                  <div
+                    :class="e.state == 1 ? 'equipment_type' : 'equipment_type2'"
+                  >
+                    <div class="equipment_ball"></div>
+                    <svg-icon icon-class="camera" class="equipment_icon" />
+                    <div class="equipment_name">{{ e.deviceName }}</div>
+                  </div>
+                </el-checkbox>
+              </el-checkbox-group>
+              <div v-else class="equipment_list_none">暂无数据</div>
+            </div>
+            <div class="equipment_list-title" @click="monitorChange">
+              监控设备 <i class="el-icon-caret-bottom" v-if="monitorShow"></i
+              ><i class="el-icon-caret-top" v-else></i>
+            </div>
+            <div :style="!monitorShow ? 'display:none' : 'display:block'">
+              <el-checkbox-group
+                v-model="checkList"
+                v-if="monitorSearchList.length"
               >
-                <div
-                  :class="e.state == 1 ? 'equipment_type' : 'equipment_type2'"
+                <el-checkbox
+                  v-for="(e, i) in monitorSearchList"
+                  :key="i"
+                  :label="e.deviceId"
+                  :disabled="e.state != 1"
+                  v-show="getShow(e)"
+                  @change="checkCamera(e)"
+                  class="equipment_check"
                 >
-                  <div class="equipment_ball"></div>
-                  <svg-icon icon-class="camera" class="equipment_icon" />
-                  <div class="equipment_name">{{ e.deviceName }}</div>
-                </div>
-              </el-checkbox>
-            </el-checkbox-group>
-            <div v-else class="equipment_list_none">暂无数据</div>
+                  <div
+                    :class="e.state == 1 ? 'equipment_type' : 'equipment_type2'"
+                  >
+                    <div class="equipment_ball"></div>
+                    <svg-icon icon-class="camera" class="equipment_icon" />
+                    <div class="equipment_name">{{ e.deviceName }}</div>
+                  </div>
+                </el-checkbox>
+              </el-checkbox-group>
+              <div v-else class="equipment_list_none">暂无数据</div>
+            </div>
           </div>
           <div class="Num_box">
-            <span class="online">在线 {{ onlineNum }} / </span>
-            <span class="offline">离线 {{ offlineNum }} / </span>
-            <span class="all">总数 {{ allNum }}</span>
+            <span class="online">在线 {{ getOnlineNum() }} / </span>
+            <span class="offline">离线 {{ getOfflineNum() }} / </span>
+            <span class="all">总数 {{ getAllNum() }}</span>
           </div>
         </div>
       </div>
@@ -160,6 +171,13 @@
       </div> -->
     </div>
     <div class="videoPlayback_right">
+      <!-- <video
+        autoplay
+        class="backVideo"
+        style="background:#000;width:960px;height:540px"
+        src="http://119.3.161.125:7033/amd_3_203/2026-04-14/2026-04-14-10-57-52-17489.mp4"
+      ></video> -->
+
       <div class="video_box">
         <div id="video_box" ref="video_box" @click="clearVideoBtn">
           <div v-if="!curCamera" class="no-device-icon"></div>
@@ -181,6 +199,7 @@
           v-if="curVideo"
           :src="curVideo"
         ></BackVideo> -->
+
           <BackVideoMp4
             ref="historyVideo"
             id="historyVideo"
@@ -358,11 +377,7 @@
 </template>
 
 <script>
-// import {
-//   videoReplay2,
-//   streamVideoSelTime,
-//   VideoList,
-// } from "@/api/realTimeMonitoring";
+import { videoList } from "@/api/videoManagement";
 import timeBar from "@/components/Video/timeBar";
 import timeBar2 from "@/components/Video/timeBar2";
 import timeBar3 from "@/components/Video/timeBar3";
@@ -402,9 +417,11 @@ export default {
       curCamera: null, //当前选中设备
       curVideo: "", //当前播放视频流
       treeData: [{ children: [] }, { children: [] }],
-      fareGateList: [],
+      fareGateList: [], //道闸设备
+      fareGateShow: true,
       // fareGateSearchList: [],
-      monitorList: [],
+      monitorList: [], //道闸设备
+      monitorShow: true,
       // monitorSearchList: [],
       parkingList: [],
       curPark: null,
@@ -511,10 +528,61 @@ export default {
     clearInterval(this.downloadInterval);
   },
   methods: {
+    fareGateChange() {
+      if (this.fareGateShow) {
+        this.fareGateShow = false;
+      } else {
+        this.fareGateShow = true;
+      }
+    },
+    monitorChange() {
+      if (this.monitorShow) {
+        this.monitorShow = false;
+      } else {
+        this.monitorShow = true;
+      }
+    },
+
     getparking() {
       lotSelect().then(response => {
         this.parkingList = response.data;
+        if (this.parkingList.length) {
+          this.curPark = this.parkingList[0].id;
+          this.getDeviceListTree();
+        }
       });
+    },
+    getOnlineNum() {
+      let num = 0;
+      this.fareGateSearchList.forEach(el => {
+        if (el.state == 1) {
+          num += 1;
+        }
+      });
+      this.monitorSearchList.forEach(el => {
+        if (el.state == 1) {
+          num += 1;
+        }
+      });
+      return num;
+    },
+    getOfflineNum() {
+      let num = 0;
+      this.fareGateSearchList.forEach(el => {
+        if (el.state != 1) {
+          num += 1;
+        }
+      });
+      this.monitorSearchList.forEach(el => {
+        if (el.state != 1) {
+          num += 1;
+        }
+      });
+      return num;
+    },
+    getAllNum() {
+      let num = this.fareGateSearchList.length + this.monitorSearchList.length;
+      return num;
     },
     parkChange() {
       this.getDeviceListTree();
@@ -625,7 +693,12 @@ export default {
     },
     //打开下载弹窗
     toDownload() {
-      this.$refs.dialog.showDialog(this.historyTimeList);
+      this.$message({
+        type: "error",
+        message: "该功能暂未开放！"
+      });
+
+      // this.$refs.dialog.showDialog(this.historyTimeList);
     },
     //选择日期
     changeDate() {
@@ -646,6 +719,7 @@ export default {
       //   this.getCurVideo();
       // } else {
       this.curDate = this.dateTime;
+      console.log(112, this.dateTime);
       if (this.curCamera) {
         this.getHistoryVideos();
       }
@@ -735,21 +809,21 @@ export default {
         time: this.curDate,
         productCode: this.curCamera.deviceId
       };
-      // VideoList(para).then((response) => {
-      //   // console.log("视频数据", response.data);
-      //   let list = response.data;
-      //   this.historyTimeList = list.map((v) => {
-      //     return { ...v, createTime: v.startTime };
-      //   });
-      //   //设置0点位置
-      //   this.getZeroPposition();
-      //   //计算时间位置信息
-      //   this.getPosition();
-      //   this.$nextTick(() => {
-      //     //获取当前播放视频
-      //     this.getCurVideo();
-      //   });
-      // });
+      videoList(para).then(response => {
+        // console.log("视频数据", response.data);
+        let list = response.data;
+        this.historyTimeList = list.map(v => {
+          return { ...v, createTime: v.startTime };
+        });
+        //设置0点位置
+        this.getZeroPposition();
+        //计算时间位置信息
+        this.getPosition();
+        this.$nextTick(() => {
+          //获取当前播放视频
+          this.getCurVideo();
+        });
+      });
     },
     //获取当前播放视频
     getCurVideo() {
@@ -1439,6 +1513,7 @@ export default {
       text-align: center;
       height: 36px;
       line-height: 36px;
+      font-size: 14px;
       border: 1px solid #dcdfe6;
     }
   }
@@ -1456,7 +1531,7 @@ export default {
       .equipment_list_title {
         height: 36px;
         line-height: 36px;
-        font-size: 18px;
+        font-size: 16px;
         margin: 0 10px;
         display: flex;
         border-bottom: 1px solid #037659;
@@ -1478,7 +1553,7 @@ export default {
           border-left: 4px solid #037659;
           padding-left: 5px;
           display: flex;
-          justify-content: space-between;
+          // justify-content: space-between;
         }
         .equipment_list_none {
           height: 30px;

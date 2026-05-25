@@ -201,7 +201,7 @@ import {
 import Dialog from "./components/dialog";
 
 export default {
-  name: "whiteList",
+  name: "internalCar",
   components: { Dialog },
   data() {
     return {

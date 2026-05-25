@@ -17,6 +17,7 @@
       </transition>
     </div>
     <div class="homePage_tab">
+      <!-- <div @click="toAdd">测试</div> -->
       <div class="homePage_tab_top">
         <div
           :class="
@@ -704,6 +705,7 @@ import user from "@/store/modules/user"; // has directive
 import {
   lotSelect //获取车场下拉框
 } from "@/api/yardManagement";
+import axios from "axios";
 
 export default {
   name: "HomePage",
@@ -822,11 +824,24 @@ export default {
     }
     if (this.websocketInterval) {
       clearInterval(this.websocketInterval);
-      this.websocketInterval = null;
+      this.websocketInzterval = null;
     }
   },
 
   methods: {
+    toAdd() {
+      console.log(123);
+      axios
+        .get(
+          "https://ga.face-cas.com/images?page=1&limit=15&type=1&deviceNo=%E6%B5%8B%E8%AF%95&start_date=2026-4-29&end_date=2026-4-29"
+        )
+        .then(response => {
+          this.user = response.data;
+        })
+        .catch(error => {
+          console.error("There was an error!", error);
+        });
+    },
     //获取当前首页权限
     getInfo() {
       let para = {};

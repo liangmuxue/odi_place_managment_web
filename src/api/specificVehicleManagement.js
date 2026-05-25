@@ -221,3 +221,93 @@ export function internalCarDelete(data) {
 
   })
 }
+//长租车列表
+export function vehiclesUpdateSearch(data) {
+  return request({
+    url: 'system/vehicles/update/search',
+    method: 'post',
+    data
+  })
+}
+//长租车批量删除
+export function vehiclesUpdateBatchDelete(data) {
+  return request({
+    url: 'system/vehicles/update/batchDelete',
+    method: 'post',
+    data
+
+  })
+}
+//长租车批量启停
+export function vehiclesUpdateBatchSwitch(data) {
+  return request({
+    url: 'system/vehicles/update/batchSwitch',
+    method: 'post',
+    data
+
+  })
+}
+//长租车新增
+export function vehiclesUpdateAdd(data) {
+  return request({
+    url: 'system/vehicles/update/add',
+    method: 'post',
+    data
+
+  })
+}
+//长租车详情
+export function vehiclesUpdateGetInfo(data) {
+  return request({
+    url: 'system/vehicles/update/getInfo',
+    method: 'get',
+    params: data
+
+  })
+}
+//长租车编辑
+export function vehiclesUpdateEdit(data) {
+  return request({
+    url: 'system/vehicles/update/edit',
+    method: 'post',
+    data
+
+  })
+}
+//长租车长租时间校验
+export function vehiclesUpdateCheckRentalTime(data) {
+  return request({
+    url: 'system/vehicles/update/checkRentalTime',
+    method: 'post',
+    data
+
+  })
+}
+//长租车长租到期时间<=3天车辆查询
+export function vehiclesUpdateExpireSoonList(data) {
+  return request({
+    url: 'system/vehicles/update/expireSoonList',
+    method: 'get',
+    params: data
+  })
+}
+//导出长租到期时间<=3天车辆Excel
+export function vehiclesUpdateExportExpireSoon(data) {
+  return request({
+    url: 'system/vehicles/update/exportExpireSoon',
+    method: 'post',
+    data,
+    responseType: 'blob' // 表明返回服务器返回的数据类型
+
+  })
+}
+//导出长租车
+export function vehiclesUpdateExport(data) {
+  return request({
+    url: 'system/vehicles/update/export',
+    method: 'post',
+    data,
+    responseType: 'blob' // 表明返回服务器返回的数据类型
+
+  })
+}

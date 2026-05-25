@@ -39,16 +39,29 @@ export default {
         document.getElementById("monthlyCollection")
       );
       this.monthlyCollection.setOption({
+        tooltip: {
+          trigger: "axis",
+          formatter: function(params) {
+            // params 是当前鼠标所在的数据点的信息数组
+            let res = params[0].name + "日<br/>"; // 这里显示X轴的名称
+            params.forEach(function(item) {
+              res += item.seriesName + " : " + item.value + "元<br/>"; // 显示系列名称和Y轴的数值
+            });
+            return res;
+          }
+        },
         legend: {
           right: "10%",
           data: ["收费"]
         },
         xAxis: {
           type: "category",
+          name: "(日)",
           data: that.timeList
         },
         yAxis: {
-          type: "value"
+          type: "value",
+          name: "(元)"
         },
         series: [
           {

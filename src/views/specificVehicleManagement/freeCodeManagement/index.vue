@@ -12,6 +12,24 @@
         </el-input>
       </span>
       <span class="search_content">
+        <div class="search_content_title">地上地下</div>
+        <el-select
+          v-model="listQuery.land"
+          placeholder="选择地上地下"
+          clearable
+          class="filter-item"
+          style="width: 72%"
+        >
+          <el-option
+            v-for="item in landLsit"
+            :key="item.enumValue"
+            :label="item.enumName"
+            :value="item.enumValue"
+          />
+        </el-select>
+      </span>
+
+      <span class="search_content">
         <div class="search_content_title">车主姓名</div>
         <el-input v-model="listQuery.masterName" placeholder="请输入">
         </el-input>
@@ -33,6 +51,27 @@
           />
         </el-select>
       </span>
+      <!-- <span class="search_content2">
+        <div class="search_content_title">有效期限</div>
+        <el-date-picker
+          style="width: 72%"
+          v-model="time"
+          type="datetimerange"
+          range-separator="-"
+          start-placeholder="请选择时间"
+          end-placeholder
+          :default-time="['00:00:00', '23:59:59']"
+        ></el-date-picker>
+      </span>
+
+      <el-button icon="el-icon-refresh-right" @click="resetList"
+        >重置</el-button
+      >
+      <el-button type="primary" icon="el-icon-search" @click="toSearchList"
+        >查询</el-button
+      > -->
+    </div>
+    <div class="search_box">
       <span class="search_content2">
         <div class="search_content_title">有效期限</div>
         <el-date-picker
@@ -76,7 +115,7 @@
         highlight-current-row
         size="mini"
         stripe
-        height="calc(100vh - 320px)"
+        height="calc(100vh - 360px)"
         @selection-change="handleSelectionChange"
         align="left"
       >
@@ -90,6 +129,20 @@
         <el-table-column label="车牌号" align="center" show-overflow-tooltip>
           <template slot-scope="scope">
             <span class="content">{{ scope.row.licensePlate }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="车牌颜色" align="center" show-overflow-tooltip>
+          <template slot-scope="scope">
+            <span class="content">{{
+              getColor(scope.row.licensePlateColor)
+            }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="车辆类型" align="center" show-overflow-tooltip>
+          <template slot-scope="scope">
+            <span class="content">{{
+              getVehicleTypeName(scope.row.vehicleType)
+            }}</span>
           </template>
         </el-table-column>
         <el-table-column label="车主手机" align="center" show-overflow-tooltip>
@@ -161,7 +214,13 @@
             }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="使用状态" align="center" show-overflow-tooltip>
+        <el-table-column label="地上/地下" align="center" show-overflow-tooltip>
+          <template slot-scope="scope">
+            <span class="content">{{ getLandName(scope.row.land) }}</span>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="状态" align="center" show-overflow-tooltip>
           <template slot-scope="scope">
             <span class="content">{{
               scope.row.status == 1 ? "到期" : "正常"
@@ -245,6 +304,7 @@ export default {
         total: 0,
         licensePlate: "", //车牌号
         parkingLotName: "", //停车场名
+        land: null, //地上 地下
         expirationStartTime: "", //开始时间
         expirationEndTime: "", //结束时间
         status: null //使用状态
@@ -254,8 +314,14 @@ export default {
         { enumName: "到期", enumValue: 1 },
         { enumName: "正常", enumValue: 0 }
       ],
+      landLsit: [
+        { enumValue: 0, enumName: "不限" },
+        { enumValue: 1, enumName: "地上" },
+        { enumValue: 2, enumName: "地下" }
+      ],
       Dictionaries: {
-        enumTypes: "RULE_VEHICLE_TYPE,RULE_PARKING_DIRECTION"
+        enumTypes:
+          "RULE_VEHICLE_TYPE,RULE_PARKING_DIRECTION,LICENSE_PLATE_COLOR,VEHICLE_TYPE"
       },
       enumsData: {}, //字典表返回数据
       time: [],
@@ -279,6 +345,38 @@ export default {
     this.getFieldTable();
   },
   methods: {
+    getColor(value) {
+      let colorName;
+      let list = this.enumsData.LICENSE_PLATE_COLOR;
+      list.forEach(el => {
+        if (el.enumValue == value) {
+          colorName = el.enumName;
+        }
+      });
+      return colorName;
+    },
+
+    //获取地上地下
+    getLandName(type) {
+      let name = "不限";
+      if (type == 1) {
+        name = "地上";
+      } else if (type == 2) {
+        name = "地下";
+      }
+      return name;
+    },
+    //获取车辆类型
+    getVehicleTypeName(type) {
+      let name;
+      this.enumsData.VEHICLE_TYPE.forEach(el => {
+        if (type == el.enumValue) {
+          name = el.enumName;
+        }
+      });
+      return name;
+    },
+
     getFieldTable() {
       fieldTable(this.Dictionaries).then(response => {
         this.enumsData = response.data;
@@ -312,6 +410,7 @@ export default {
         total: 0,
         licensePlate: "", //车牌号
         parkingLotName: "", //停车场名
+        land: null, //地上 地下
         expirationStartTime: "", //开始时间
         expirationEndTime: "", //结束时间
         status: null //使用状态

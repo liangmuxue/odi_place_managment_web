@@ -49,6 +49,16 @@ const specificVehicleManagement = {
         icon: 'specificVehicleManagement'
       }
     },
+    {
+      path: 'longTermCar',
+      component: () => import('@/views/specificVehicleManagement/longTermCar/index'),
+      name: 'LongTermCar',
+      meta: {
+        title: '长租车',
+        icon: 'specificVehicleManagement'
+      }
+    },
+
   ]
 }
 

@@ -1,10 +1,8 @@
-/**
- *  视频播放窗口
- */
+/** * 视频播放窗口 */
 
 <template>
   <div class="video-box">
-    <div class="video_sel">
+    <!-- <div class="video_sel">
       <el-select v-model="videoId" placeholder="请选择设备" size="mini">
         <el-option
           v-for="item in options"
@@ -14,7 +12,7 @@
         >
         </el-option>
       </el-select>
-    </div>
+    </div> -->
     <div class="video_text">视频加载中...</div>
     <!-- <div>{{ videoData.flvStream }}</div>
     <div>{{ videoData.hlsFmp4Stream }}</div>
@@ -39,8 +37,11 @@
       v-if="videoData.status && videoId == 2"
       :ref="videoData.refId"
       :id="videoData.pwId"
+      :vidoeType="vidoeType"
       :bindId="videoData.refId"
-      :src="videoData.flvStream"
+      @fullSizeSwitch="fullSizeSwitch"
+      @bigSizeSwitch="bigSizeSwitch"
+      :src="videoData.mainStream"
     ></videoWindow>
     <videoHls
       v-if="videoData.status && videoId == 3"
@@ -60,7 +61,7 @@
 </template>
 
 <script>
-import videoWindow from "@/components/Video/videoWindow";
+import videoWindow from "@/components/Video/videoWindow2";
 import videoWebRTC from "@/components/Video/videoWebRTCNew";
 import videoHls from "@/components/Video/videoHls";
 import videoTs from "@/components/Video/videoTs";
@@ -69,8 +70,12 @@ export default {
   props: {
     bindId: {
       type: String,
-      default: "",
+      default: ""
     },
+    vidoeType: {
+      type: String,
+      default: ""
+    }
   },
   name: "video-box",
   watch: {},
@@ -87,32 +92,41 @@ export default {
       options: [
         {
           value: 1,
-          label: "webrtc",
+          label: "webrtc"
         },
         {
           value: 2,
-          label: "flv",
+          label: "flv"
         },
         {
           value: 3,
-          label: "hls",
-        },
+          label: "hls"
+        }
         // {
         //   value: 4,
         //   label: "h264",
         // },
-      ],
+      ]
     };
   },
   async created() {},
-  mounted: function () {},
+  mounted: function() {},
   methods: {
     toPlay(data) {
       this.videoData = data;
       console.log(1111, data);
     },
+    //全屏
+    fullSizeSwitch(vId) {
+      this.$emit("fullSizeSwitch", vId);
+    },
+    //大窗
+    bigSizeSwitch(vId) {
+      this.$emit("bigSizeSwitch", vId, true);
+      this.buttonShow = false;
+    }
   },
-  computed: {},
+  computed: {}
 };
 </script>
 
@@ -122,6 +136,7 @@ export default {
   width: 100%;
   height: 100%;
   display: flex;
+  background: #000000;
   justify-content: center;
   .video_sel {
     position: absolute;
@@ -144,8 +159,8 @@ export default {
 }
 </style>
 <style lang="scss">
-.video_sel .el-input__inner{
-  background: rgba($color: #000000, $alpha: .3);
+.video_sel .el-input__inner {
+  background: rgba($color: #000000, $alpha: 0.3);
   color: #fff;
 }
 </style>

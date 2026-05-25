@@ -9,7 +9,7 @@
     <div class="base_dialog_main">
       <el-form :model="newList" :rules="rules" ref="vehicleWaiverForm">
         <div class="base_dialog_main_content">
-          <div class="base_dialog_main_left" style="padding:100px">
+          <div class="base_dialog_main_left" style="padding:60px ">
             <span class="base_dialog_condit">
               <el-form-item label="车牌号" prop="licensePlate">
                 <span class="base_dialog_condit_text" v-if="pageType == 3">
@@ -25,6 +25,53 @@
                 />
               </el-form-item>
             </span>
+
+            <span class="base_dialog_condit">
+              <el-form-item label="车辆类型" prop="vehicleType">
+                <span class="base_dialog_condit_text" v-if="pageType == 3">
+                  {{ getVehicleTypeName(newList.vehicleType) }}</span
+                >
+                <el-select
+                  v-else
+                  v-model="newList.vehicleType"
+                  placeholder="选择车辆类型"
+                  class="filter-item"
+                  style="width: 72%"
+                  size="small"
+                >
+                  <el-option
+                    v-for="item in enumsData.VEHICLE_TYPE"
+                    :key="item.enumValue"
+                    :label="item.enumName"
+                    :value="item.enumValue"
+                  />
+                </el-select>
+              </el-form-item>
+            </span>
+
+            <span class="base_dialog_condit">
+              <el-form-item label="车辆颜色" prop="licensePlateColor">
+                <span class="base_dialog_condit_text" v-if="pageType == 3">
+                  {{ getColor(newList.licensePlateColor) }}</span
+                >
+                <el-select
+                  v-else
+                  v-model="newList.licensePlateColor"
+                  placeholder="选择车牌颜色"
+                  class="filter-item"
+                  style="width: 72%"
+                  size="small"
+                >
+                  <el-option
+                    v-for="item in enumsData.LICENSE_PLATE_COLOR"
+                    :key="item.enumValue"
+                    :label="item.enumName"
+                    :value="item.enumValue"
+                  />
+                </el-select>
+              </el-form-item>
+            </span>
+
             <span class="base_dialog_condit">
               <el-form-item label="车主手机" prop="phone">
                 <span class="base_dialog_condit_text" v-if="pageType == 3">
@@ -178,6 +225,36 @@
                 </el-form-item>
               </span>
             </span>
+            <span class="base_dialog_condit">
+              <el-form-item label="地上地下" prop="land">
+                <el-radio-group v-model="newList.land">
+                  <!-- @change="freeTimeTypeChange" -->
+                  <el-radio :label="0">不限</el-radio>
+                  <el-radio :label="1">地上道闸</el-radio>
+                  <el-radio :label="2">地下道闸</el-radio>
+                </el-radio-group>
+              </el-form-item>
+            </span>
+            <span class="base_dialog_condit">
+              <el-form-item label="备注" prop="remark">
+                <span class="base_dialog_condit_text" v-if="pageType == 3">
+                  {{ newList.remark }}</span
+                >
+                <el-input
+                  v-model="newList.remark"
+                  v-else
+                  type="textarea"
+                  :rows="3"
+                  placeholder="请输入备注"
+                  style="width: 72%"
+                  class="filter-item"
+                  maxlength="200"
+                  show-word-limit
+                  size="small"
+                />
+              </el-form-item>
+            </span>
+
             <span class="base_dialog_condit" v-if="pageType == 3">
               <el-form-item label="状态" prop="status">
                 <span class="offLine_ball" v-show="newList.status == 1"></span>
@@ -238,6 +315,10 @@ export default {
       parkingLots: "", //使用中的停车场
       newList: {
         licensePlate: "", //车牌号
+        licensePlateColor: 4, //车牌颜色（默认蓝色）
+        vehicleType: 3, //车辆类型（默认小型车）
+        land: 0, //地上地下
+        remark: "", //备注
         phone: "", //车主手机
         masterName: "", //车主姓名
         expirationStartTime: "", //开始时间
@@ -256,6 +337,10 @@ export default {
         },
         minDate: new Date() // 直接设置最大日期为当前日期
       },
+      Dictionaries: {
+        enumTypes: "LICENSE_PLATE_COLOR,VEHICLE_TYPE"
+      },
+      enumsData: {}, //字典表返回数据
 
       time: [],
       rules: {
@@ -273,6 +358,7 @@ export default {
           //   validator: validateEditLicensePlate
           // }
         ],
+        land: [{ required: true, message: "请选择地上地下", trigger: "blur" }],
         expirationStartTime: [
           { required: true, message: "请选择有效期限", trigger: "blur" }
         ],
@@ -306,8 +392,40 @@ export default {
 
   created() {
     this.getparking();
+    this.getFieldTable();
   },
   methods: {
+    //获取车牌颜色
+    getColor(value) {
+      let colorName;
+      let list = this.enumsData.LICENSE_PLATE_COLOR;
+      list.forEach(el => {
+        if (el.enumValue == value) {
+          colorName = el.enumName;
+        }
+      });
+      return colorName;
+    },
+    //获取车辆类型
+    getVehicleTypeName(type) {
+      let name;
+      this.enumsData.VEHICLE_TYPE.forEach(el => {
+        if (type == el.enumValue) {
+          name = el.enumName;
+        }
+      });
+      return name;
+    },
+
+    getFieldTable() {
+      fieldTable(this.Dictionaries).then(response => {
+        this.enumsData = response.data;
+        let list = response.data.VEHICLE_TYPE;
+        [list[0], list[1]] = [list[1], list[0]];
+        this.enumsData.VEHICLE_TYPE = list;
+      });
+    },
+
     freeTimeTypeChange(e) {
       if (e === 1) {
         this.newList.freeTime = "";
@@ -426,6 +544,10 @@ export default {
         this.title = "新增";
         this.newList = {
           licensePlate: "", //车牌号
+          vehicleType: 3, //车辆类型（默认小型车）
+          licensePlateColor: 4, //车牌颜色（默认蓝色）
+          land: 0, //地上地下
+          remark: "", //备注
           phone: "", //车主手机
           masterName: "", //车主姓名
           expirationStartTime: "", //开始时间

@@ -62,6 +62,16 @@ const reconciliationCenter = {
       },
     },
     {
+      path: 'splitBillingRecords',
+      component: () => import('@/views/reconciliationCenter/splitBillingRecords/index'),
+      name: 'SplitBillingRecords',
+      meta: {
+        title: '分账记录',
+        icon: 'splitBillingRecords',
+
+      },
+    },
+    {
       path: 'collectionStatistics',
       component: () => import('@/views/reconciliationCenter/collectionStatistics/index'),
       name: 'CollectionStatistics',

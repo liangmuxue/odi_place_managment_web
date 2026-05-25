@@ -38,17 +38,31 @@ export default {
       this.vehicleFlowChart = echarts.init(
         document.getElementById("vehicleFlowChart")
       );
+
       this.vehicleFlowChart.setOption({
+        tooltip: {
+          trigger: "axis",
+          formatter: function(params) {
+            // params 是当前鼠标所在的数据点的信息数组
+            let res = params[0].name + "时<br/>"; // 这里显示X轴的名称
+            params.forEach(function(item) {
+              res += item.seriesName + " : " + item.value + "次<br/>"; // 显示系列名称和Y轴的数值
+            });
+            return res;
+          }
+        },
         legend: {
           right: "10%",
           data: ["入车", "出车"]
         },
         xAxis: {
           type: "category",
+          name: "(时)",
           data: that.timeList
         },
         yAxis: {
-          type: "value"
+          type: "value",
+          name: "(次)"
         },
         series: [
           {

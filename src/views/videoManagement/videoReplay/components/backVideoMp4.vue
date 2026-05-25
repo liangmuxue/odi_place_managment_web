@@ -46,7 +46,9 @@ export default {
     return {
       lastTime: null, //上一秒
       // src: "http://zkrh-dc.oss-cn-qingdao.aliyuncs.com/video/20211215-1640836011917.mp4", //视频路径
-      src: "", //视频路径
+      // src: "http://record.hichanceassets.cn:7033/amd_3_203/2026-04-14/2026-04-14-10-12-40-17486.mp4", //视频路径
+      src:
+        "https://jizhi-pay.ss-cas.com:4433/file/amd_3_203/2026-04-14/2026-04-14-10-57-52-17489.mp4?port=7033", //视频路径
       canvasShow: false,
       canvasWith: 0, //画布宽
       canvasHeight: 0, //画布高

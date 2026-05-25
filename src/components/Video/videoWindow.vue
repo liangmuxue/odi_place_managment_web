@@ -232,8 +232,12 @@ export default {
     top: 0;
     left: 0;
     z-index: 1000;
-    height: calc(50vh - 178px);
-    line-height: calc(50vh - 178px);
+    // height: calc(50vh - 178px);
+    // line-height: calc(50vh - 178px);
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
     font-size: 18px;
     text-align: center;

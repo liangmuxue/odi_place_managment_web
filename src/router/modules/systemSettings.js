@@ -30,6 +30,15 @@ const systemSettings = {
         icon: 'rolesManagement'
       }
     },
+    {
+      path: 'businessManagement',
+      component: () => import('@/views/systemSettings/businessManagement/index'),
+      name: 'BusinessManagement',
+      meta: {
+        title: '企业管理',
+        icon: 'businessManagement'
+      }
+    },
   ]
 }
 

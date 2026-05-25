@@ -334,7 +334,7 @@
               class="operation_button"
               style="width:50px"
               v-if="!scope.row.leaveTime || !scope.row.entryTime"
-              @click="toDel(scope.row)"
+              @click="beforeDel(scope.row)"
               v-has="{ red: 'vehicleEntryAndExitRecordsDelete', type: 1 }"
             >
               <!-- v-if="!scope.row.leaveTime && scope.row.payStatus == 2" -->
@@ -393,6 +393,7 @@ import {
   vehicleEntryList, //出入记录分页
   vehicleEntryExport, //出入记录导出
   vehicleEntryDelete, //删除出入记录
+  vehicleEntryPaidPayTimes, //出入记录是否已缴费
   vehicleEntryDeleteBatch ////出入记录批量删除
 } from "@/api/operationManagement";
 import Dialog from "./components/dialog";
@@ -609,10 +610,10 @@ export default {
       this.$refs.manualEntry.showDialog(id, pageType);
     },
     //打开手动出场
-    toManualExit(e) {
+    toManualExit(e, payTime) {
       let id = e.id;
       let pageType = 2;
-      this.$refs.manualExit.showDialog(id, pageType);
+      this.$refs.manualExit.showDialog(id, pageType, payTime);
     },
     //打开出场
     toExit(e) {
@@ -625,6 +626,36 @@ export default {
       let id = e.id;
       let pageType = 2;
       this.$refs.dialog.showDialog(id, pageType);
+    },
+    //删除前判断是否有缴费记录
+    beforeDel(e) {
+      let id = e.id;
+      let para = {
+        ids: id
+      };
+      vehicleEntryPaidPayTimes(para).then(response => {
+        let res = response.data[0];
+        if (res.payTime) {
+          this.$confirm(
+            e.licensePlate +
+              " 该条入场记录存在已缴费订单，缴费时间为" +
+              res.payTime +
+              "，如确认该车不在场内，可按照缴费时间手动出场！",
+            "提示",
+            {
+              distinguishCancelAndClose: true,
+              confirmButtonText: "手动出场",
+              cancelButtonText: "取消"
+            }
+          )
+            .then(() => {
+              this.toManualExit(e, res.payTime);
+            })
+            .catch(action => {});
+        } else {
+          this.toDel(e);
+        }
+      });
     },
     //删除
     toDel(e) {

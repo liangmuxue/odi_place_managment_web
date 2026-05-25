@@ -150,6 +150,15 @@ export function spaceReamingUpdate(data) {
 
   })
 }
+//修改余位数
+export function spaceReamingUpdateByFreeNum(data) {
+  return request({
+    url: '/system/spaceReaming/updateByFreeNum',
+    method: 'post',
+    data
+
+  })
+}
 //车位单条数据详情
 export function spaceReamingDetail(data) {
   return request({

@@ -100,7 +100,7 @@ export const constantRoutes = [
  */
 export const asyncRoutes = [
   homePage, //首页
-  // videoManagement, //视频管理
+  videoManagement, //视频管理
   operationManagement, //运营管理
   reconciliationCenter, //对账中心
   yardManagement, //车场管理

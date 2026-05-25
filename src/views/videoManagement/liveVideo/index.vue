@@ -1,6 +1,7 @@
 <template>
   <div class="content_box">
     <div id="full-size-area" class="full-size-area" style="display: none"></div>
+    <div id="full-size-one" class="full-size-one" style="display: none"></div>
     <div class="content_box_top">
       <div class="content_box_top_left ">
         <span class="content_box_top_left_content">
@@ -8,11 +9,11 @@
           <el-select
             v-model="curPark"
             placeholder="请选择停车场"
-            clearable
             @change="parkChange"
             class="filter-item"
             style="width: 200px"
           >
+            <!-- clearable -->
             <el-option
               v-for="item in parkingList"
               :key="item.id"
@@ -64,55 +65,70 @@
             style="width: 200px"
             @treeItemSelect="treeItemSelect"
           ></DistrictTree> -->
-          <div class="equipment_list-title">道闸设备</div>
-          <el-checkbox-group
-            v-model="checkList"
-            v-if="fareGateSearchList.length"
-          >
-            <el-checkbox
-              v-for="(e, i) in fareGateSearchList"
-              :key="i"
-              :label="e.deviceId"
-              :disabled="e.state != 1"
-              v-show="getShow(e)"
-              @change="checkCamera(e)"
-              class="equipment_check"
+          <div class="equipment_list-title" @click="fareGateChange">
+            道闸设备
+            <i class="el-icon-caret-bottom" v-if="fareGateShow"></i
+            ><i class="el-icon-caret-top" v-else></i>
+          </div>
+          <div :style="!fareGateShow ? 'display:none' : 'display:block'">
+            <el-checkbox-group
+              v-model="checkList"
+              v-if="fareGateSearchList.length"
             >
-              <div :class="e.state == 1 ? 'equipment_type' : 'equipment_type2'">
-                <div class="equipment_ball"></div>
-                <svg-icon icon-class="camera" class="equipment_icon" />
-                <div class="equipment_name">{{ e.deviceName }}</div>
-              </div>
-            </el-checkbox>
-          </el-checkbox-group>
-          <div v-else class="equipment_list_none">暂无数据</div>
-          <div class="equipment_list-title">监控设备</div>
-          <el-checkbox-group
-            v-model="checkList"
-            v-if="monitorSearchList.length"
-          >
-            <el-checkbox
-              v-for="(e, i) in monitorSearchList"
-              :key="i"
-              :label="e.deviceId"
-              :disabled="e.state != 1"
-              v-show="getShow(e)"
-              @change="checkCamera(e)"
-              class="equipment_check"
+              <el-checkbox
+                v-for="(e, i) in fareGateSearchList"
+                :key="i"
+                :label="e.deviceId"
+                :disabled="e.state != 1"
+                v-show="getShow(e)"
+                @change="checkCamera(e)"
+                class="equipment_check"
+              >
+                <div
+                  :class="e.state == 1 ? 'equipment_type' : 'equipment_type2'"
+                >
+                  <div class="equipment_ball"></div>
+                  <svg-icon icon-class="camera" class="equipment_icon" />
+                  <div class="equipment_name">{{ e.deviceName }}</div>
+                </div>
+              </el-checkbox>
+            </el-checkbox-group>
+            <div v-else class="equipment_list_none">暂无数据</div>
+          </div>
+          <div class="equipment_list-title" @click="monitorChange">
+            监控设备 <i class="el-icon-caret-bottom" v-if="monitorShow"></i
+            ><i class="el-icon-caret-top" v-else></i>
+          </div>
+          <div :style="!monitorShow ? 'display:none' : 'display:block'">
+            <el-checkbox-group
+              v-model="checkList"
+              v-if="monitorSearchList.length"
             >
-              <div :class="e.state == 1 ? 'equipment_type' : 'equipment_type2'">
-                <div class="equipment_ball"></div>
-                <svg-icon icon-class="camera" class="equipment_icon" />
-                <div class="equipment_name">{{ e.deviceName }}</div>
-              </div>
-            </el-checkbox>
-          </el-checkbox-group>
-          <div v-else class="equipment_list_none">暂无数据</div>
+              <el-checkbox
+                v-for="(e, i) in monitorSearchList"
+                :key="i"
+                :label="e.deviceId"
+                :disabled="e.state != 1"
+                v-show="getShow(e)"
+                @change="checkCamera(e)"
+                class="equipment_check"
+              >
+                <div
+                  :class="e.state == 1 ? 'equipment_type' : 'equipment_type2'"
+                >
+                  <div class="equipment_ball"></div>
+                  <svg-icon icon-class="camera" class="equipment_icon" />
+                  <div class="equipment_name">{{ e.deviceName }}</div>
+                </div>
+              </el-checkbox>
+            </el-checkbox-group>
+            <div v-else class="equipment_list_none">暂无数据</div>
+          </div>
         </div>
         <div class="Num_box">
-          <span class="online">在线 {{ onlineNum }} / </span>
-          <span class="offline">离线 {{ offlineNum }} / </span>
-          <span class="all">总数 {{ allNum }}</span>
+          <span class="online">在线 {{ getOnlineNum() }} / </span>
+          <span class="offline">离线 {{ getOfflineNum() }} / </span>
+          <span class="all">总数 {{ getAllNum() }}</span>
         </div>
       </div>
       <div class="right_box" id="right_box">
@@ -122,20 +138,35 @@
           id="video_box"
           @dblclick="dbVidoeBox"
         >
-          <div class="item" v-for="(item, i) in vidoeBoxList" :key="i">
-            <div v-if="!videoItems[i].status" class="no-device-text">
-              未选择设备
+          <div
+            id="big-size-area"
+            class="big-size-area"
+            style="display: none"
+          ></div>
+          <div
+            class="item"
+            v-for="(item, i) in vidoeBoxList"
+            :key="i"
+            :id="'item-' + videoItems[i].refId"
+          >
+            <div :id="'DAT-' + videoItems[i].refId" class="DAT">
+              <div v-if="!videoItems[i].status" class="no-device-text">
+                未选择设备
+              </div>
+              <div class="device-area-text" v-show="videoItems[i].status">
+                <span class="device-ball"></span>
+                {{ videoItems[i].cameraName }}
+              </div>
+              <VideoBox
+                v-if="videoItems[i].status"
+                :ref="videoItems[i].refId"
+                :id="videoItems[i].pwId"
+                :vidoeType="vidoeType"
+                @fullSizeSwitch="toFullSize"
+                @bigSizeSwitch="bigSizeSwitch"
+                :bindId="videoItems[i].refId"
+              ></VideoBox>
             </div>
-            <div class="device-area-text" v-show="videoItems[i].status">
-              <span class="device-ball"></span>
-              {{ videoItems[i].cameraName }}
-            </div>
-            <VideoBox
-              v-if="videoItems[i].status"
-              :ref="videoItems[i].refId"
-              :id="videoItems[i].pwId"
-              :bindId="videoItems[i].refId"
-            ></VideoBox>
           </div>
         </div>
       </div>
@@ -154,8 +185,8 @@ import {
 } from "@/api/yardManagement";
 import DistrictTree from "./components/districtTree";
 import {
-  deviceListTree //设备树形列表
-} from "@/api/homePage";
+  videoPlay //设备树形列表
+} from "@/api/videoManagement";
 
 export default {
   name: "RealTimeMonitoring",
@@ -187,17 +218,24 @@ export default {
           cameraName: "" //像机名称
         }
       ],
-      fareGateList: [],
+      fareGateList: [], //道闸设备
+      fareGateShow: true,
+
       // fareGateSearchList: [],
-      monitorList: [],
+      monitorList: [], //道闸设备
+      monitorShow: true,
       // monitorSearchList: [],
       openCameraList: [],
-      isFull: false
+      isFull: false,
+      isBig: false,
+      oneFull: false
     };
   },
   created() {
     this.getparking();
-    this.getList();
+    // this.getList();
+    this.vidoeType = "2";
+    this.checkRadio("2");
   },
   computed: {
     fareGateSearchList() {
@@ -259,21 +297,130 @@ export default {
     }
   },
   methods: {
-    getDeviceListTree() {
-      let para = { parkId: this.curPark };
-      deviceListTree(para).then(response => {
-        this.fareGateList = response.data[0].children;
-        this.monitorList = response.data[1].children;
-      });
+    fareGateChange() {
+      if (this.fareGateShow) {
+        this.fareGateShow = false;
+      } else {
+        this.fareGateShow = true;
+      }
+    },
+    monitorChange() {
+      if (this.monitorShow) {
+        this.monitorShow = false;
+      } else {
+        this.monitorShow = true;
+      }
     },
 
+    //单视频全屏
+    toFullSize(vId) {
+      // this.$emit("fullSizeSwitch", vId);
+      let name = "DAT-" + vId;
+      if (!this.oneFull) {
+        this.oneFull = true;
+        this.$nextTick(() => {
+          const videoWindow = document.getElementById(name);
+          document.getElementById("full-size-one").style.display = "block";
+          document.getElementById("full-size-one").appendChild(videoWindow);
+        });
+      } else {
+        this.oneFull = false;
+        this.$nextTick(() => {
+          const videoWindow2 = document.getElementById(name);
+          document.getElementById("full-size-one").style.display = "none";
+          let rBox = "item-" + vId;
+          document.getElementById(rBox).appendChild(videoWindow2);
+        });
+      }
+      console.log("全屏", vId);
+    },
+    //大窗
+    bigSizeSwitch(vId) {
+      console.log("单屏", vId);
+      // if (this.isFull) {
+      //   this.toFullSize(vId);
+      // } else {
+      let name = "DAT-" + vId;
+      if (!this.isBig) {
+        this.isBig = true;
+        this.$nextTick(() => {
+          const videoWindow = document.getElementById(name);
+          document.getElementById("big-size-area").style.display = "block";
+          document.getElementById("big-size-area").appendChild(videoWindow);
+        });
+      } else {
+        this.isBig = false;
+        this.$nextTick(() => {
+          const videoWindow2 = document.getElementById(name);
+          document.getElementById("big-size-area").style.display = "none";
+          let rBox = "item-" + vId;
+          document.getElementById(rBox).appendChild(videoWindow2);
+        });
+      }
+      // }
+
+      // this.$emit("bigSizeSwitch", vId, true);
+      // this.buttonShow = false;
+    },
+
+    getDeviceListTree() {
+      let para = { parkingLotId: this.curPark };
+      videoPlay(para).then(response => {
+        this.fareGateList = response.data.barrierGateList;
+        this.monitorList = response.data.monitorDeviceList;
+        // if (this.fareGateList.length > 0) {
+        //   this.checkCamera(this.fareGateList[0]);
+        //   this.checkList = [this.fareGateList[0]];
+        // } else if (this.monitorList.length > 0) {
+        //   this.checkCamera(this.monitorList[0]);
+        //   this.checkList = [this.monitorList[0]];
+        // }
+      });
+    },
+    getOnlineNum() {
+      let num = 0;
+      this.fareGateSearchList.forEach(el => {
+        if (el.state == 1) {
+          num += 1;
+        }
+      });
+      this.monitorSearchList.forEach(el => {
+        if (el.state == 1) {
+          num += 1;
+        }
+      });
+      return num;
+    },
+    getOfflineNum() {
+      let num = 0;
+      this.fareGateSearchList.forEach(el => {
+        if (el.state != 1) {
+          num += 1;
+        }
+      });
+      this.monitorSearchList.forEach(el => {
+        if (el.state != 1) {
+          num += 1;
+        }
+      });
+      return num;
+    },
+    getAllNum() {
+      let num = this.fareGateSearchList.length + this.monitorSearchList.length;
+      return num;
+    },
     getparking() {
       lotSelect().then(response => {
         this.parkingList = response.data;
+        if (this.parkingList.length) {
+          this.curPark = this.parkingList[0].id;
+          this.getDeviceListTree();
+        }
       });
     },
 
     checkRadio(e) {
+      console.log(123, e);
       let vieeoNo;
       this.videoItems = [];
       this.checkList = [];
@@ -478,8 +625,13 @@ export default {
       this.isFull = true;
       this.$nextTick(() => {
         const videoWindow = document.getElementById("video_box");
+        // const videoWindow2 = document.getElementById("big-size-area");
         document.getElementById("full-size-area").style.display = "block";
+        // if (this.isBig) {
+        //   document.getElementById("full-size-area").appendChild(videoWindow2);
+        // } else {
         document.getElementById("full-size-area").appendChild(videoWindow);
+        // }
       });
     },
     //关闭全屏显示
@@ -487,8 +639,14 @@ export default {
       this.isFull = false;
       this.$nextTick(() => {
         const videoWindow = document.getElementById("video_box");
+        // const videoWindow2 = document.getElementById("big-size-area");
+
         document.getElementById("full-size-area").style.display = "none";
+        // if (this.isBig) {
+        //   document.getElementById("right_box").appendChild(videoWindow2);
+        // } else {
         document.getElementById("right_box").appendChild(videoWindow);
+        // }
       });
     }
   }
@@ -513,6 +671,7 @@ export default {
         text-align: center;
         height: 36px;
         line-height: 36px;
+        font-size: 14px;
         border: 1px solid #dcdfe6;
       }
     }
@@ -537,7 +696,7 @@ export default {
     .equipment_list_title {
       height: 36px;
       line-height: 36px;
-      font-size: 18px;
+      font-size: 16px;
       margin: 0 10px;
       display: flex;
       border-bottom: 1px solid #037659;
@@ -559,7 +718,8 @@ export default {
         border-left: 4px solid #037659;
         padding-left: 5px;
         display: flex;
-        justify-content: space-between;
+        cursor: pointer;
+        // justify-content: space-between;
       }
       .equipment_list_none {
         height: 30px;
@@ -631,11 +791,46 @@ export default {
     margin: 0 30px 50px 0;
     height: calc(100vh - 240px);
     background: #000;
+    position: relative;
+    .big-size-area {
+      z-index: 1014;
+      position: absolute;
+      background: #000;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: calc(100vh - 240px);
+      .DAT {
+        height: 100%;
+      }
+      .device-area-text {
+        position: absolute;
+        z-index: 1013;
+        top: 5px;
+        left: 10px;
+        height: 16px;
+        line-height: 16px;
+        font-size: 14px;
+        padding: 0 2px;
+        color: #35bd20;
+        background: rgba($color: #000000, $alpha: 0.5);
+        border-radius: 3px;
+        .device-ball {
+          display: inline-block;
+          width: 8px;
+          height: 8px;
+          background: #35bd20;
+          border-radius: 4px;
+        }
+      }
+    }
   }
 }
+
 .video_box {
   display: grid;
   box-sizing: border-box;
+  position: relative;
   height: 100%;
   padding: 0;
   .item {
@@ -650,10 +845,10 @@ export default {
       left: 10px;
       height: 16px;
       line-height: 16px;
-      font-size: 12px;
+      font-size: 14px;
       padding: 0 2px;
       color: #35bd20;
-      background: rgba($color: #000000, $alpha: 0.3);
+      background: rgba($color: #000000, $alpha: 0.5);
       border-radius: 3px;
       .device-ball {
         display: inline-block;
@@ -662,6 +857,9 @@ export default {
         background: #35bd20;
         border-radius: 4px;
       }
+    }
+    .DAT {
+      height: 100%;
     }
     .no-device-text {
       color: #fff;
@@ -707,5 +905,68 @@ export default {
   height: calc(100vh) !important;
   width: calc(100vw) !important;
   background: rgba($color: #000, $alpha: 1);
+  .big-size-area {
+    // margin-top: -16px;
+    width: calc(100vw) !important;
+    height: 100%;
+    background: #000;
+    z-index: 1014;
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    .device-area-text {
+      position: absolute;
+      z-index: 1013;
+      top: 5px;
+      left: 10px;
+      height: 16px;
+      line-height: 16px;
+      font-size: 14px;
+      padding: 0 2px;
+      color: #35bd20;
+      background: rgba($color: #000000, $alpha: 0.5);
+      border-radius: 3px;
+      .device-ball {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        background: #35bd20;
+        border-radius: 4px;
+      }
+    }
+  }
+}
+.full-size-one {
+  position: fixed !important;
+  z-index: 1014;
+  left: 0px !important;
+  top: 0px !important;
+  height: calc(100vh) !important;
+  width: calc(100vw) !important;
+  background: rgba($color: #000, $alpha: 1);
+  .DAT {
+    height: 100%;
+  }
+  .device-area-text {
+    position: absolute;
+    z-index: 1015;
+    top: 5px;
+    left: 10px;
+    height: 20px;
+    line-height: 20px;
+    font-size: 16px;
+    padding: 0 2px;
+    color: #35bd20;
+    background: rgba($color: #000000, $alpha: 0.5);
+    border-radius: 3px;
+    .device-ball {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #35bd20;
+      border-radius: 4px;
+    }
+  }
 }
 </style>

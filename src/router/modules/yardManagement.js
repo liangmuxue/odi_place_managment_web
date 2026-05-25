@@ -35,7 +35,7 @@ const yardManagement = {
       component: () => import('@/views/yardManagement/berthStatusMonitoring/index'),
       name: 'BerthStatusMonitoring',
       meta: {
-        title: '泊位状态监控',
+        title: '泊位统计',
         icon: 'berthStatusMonitoring',
       },
     },

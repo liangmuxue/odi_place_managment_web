@@ -59,6 +59,48 @@
             <span class="content">{{ scope.row.parkingLot.address }}</span>
           </template>
         </el-table-column>
+        <el-table-column
+          label="道闸屏显余位数"
+          align="center"
+          show-overflow-tooltip
+        >
+          <template slot-scope="scope">
+            <span class="content" v-if="!scope.row.freeEdit"
+              >{{ scope.row.parkingLot.freeNum }}
+              <i
+                class="el-icon-edit"
+                v-if="!scope.row.faulEdit"
+                style="color: #037659;margin-left: 5px;cursor: pointer;"
+                v-has="{ red: 'freeNumUpdate', type: 1 }"
+                @click="toEditFree(scope.row)"
+              ></i>
+            </span>
+            <span class="content" v-else
+              ><el-input
+                v-model="scope.row.parkingLot.freeNum"
+                placeholder="请输入"
+                type="number"
+                min="0"
+                @input="freeInput(scope.row)"
+                :max="scope.row.parkingLot.number"
+                step="1"
+                style="width:100px"
+              >
+              </el-input>
+              <i
+                class="el-icon-circle-check"
+                style="color: #037659;margin-left: 5px;cursor: pointer;"
+                @click="editFree(scope.row)"
+              ></i>
+              <i
+                class="el-icon-circle-close"
+                style="color: #EA2E1C ;margin-left: 5px;cursor: pointer;"
+                @click="closeEditFree(scope.row)"
+              ></i>
+            </span>
+          </template>
+        </el-table-column>
+
         <el-table-column label="泊位总数" min-width="90px" align="center">
           <template slot-scope="scope">
             <div class="content">
@@ -66,7 +108,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="已停车" align="center" show-overflow-tooltip>
+        <el-table-column label="在场数" align="center" show-overflow-tooltip>
           <template slot-scope="scope">
             <span class="content" v-if="!scope.row.usedEdit"
               >{{ scope.row.in_use }}
@@ -102,9 +144,9 @@
             </span>
           </template>
         </el-table-column>
-        <el-table-column label="空闲数" align="center" show-overflow-tooltip>
+        <el-table-column label="预约数" align="center" show-overflow-tooltip>
           <template slot-scope="scope">
-            <span class="content">{{ scope.row.parkingLot.freeNum }}</span>
+            <span class="content">{{ scope.row.in_book || 0 }}</span>
           </template>
         </el-table-column>
         <el-table-column label="故障数" align="center" show-overflow-tooltip>
@@ -143,7 +185,7 @@
             </span>
           </template>
         </el-table-column>
-        <el-table-column
+        <!-- <el-table-column
           label="泊位占用率%"
           align="center"
           show-overflow-tooltip
@@ -153,7 +195,7 @@
               getNumber(scope.row.parkingLot.occupancy)
             }}</span>
           </template>
-        </el-table-column>
+        </el-table-column> -->
       </el-table>
       <el-pagination
         :current-page="listQuery.pageNum"
@@ -173,7 +215,8 @@
 import {
   spaceReamingMonitorSpace, //车位分页查询
   spaceReamingDetail, //车位单条数据详情
-  spaceReamingUpdate //修改车位
+  spaceReamingUpdate, //修改车位
+  spaceReamingUpdateByFreeNum //修改余位数
 } from "@/api/yardManagement";
 import { fieldTable } from "@/api/common";
 
@@ -244,6 +287,14 @@ export default {
         background: "rgba(0, 0, 0, 0.7)"
       });
     },
+    freeInput(e) {
+      let freeNum = e.parkingLot.freeNum * 1;
+      let all = e.parkingLot.number;
+      if (freeNum > all) {
+        e.parkingLot.freeNum = all;
+      }
+    },
+
     useInput(e) {
       let all = e.in_use * 1 + e.in_error;
       if (all > e.parkingLot.number) {
@@ -264,6 +315,7 @@ export default {
           let list = response.rows;
           list.forEach(el => {
             el.usedEdit = false;
+            el.freeEdit = false;
             el.faulEdit = false;
           });
           this.list = list;
@@ -287,6 +339,31 @@ export default {
           }, 300);
         });
     },
+    //开启修改余位数
+    toEditFree(item) {
+      item.freeEdit = true;
+      this.curDate = item;
+    },
+    //修改余位数
+    editFree(item) {
+      item.freeEdit = false;
+      this.curDate = item;
+      let para = {
+        parkId: item.parkingLot.id,
+        freeNum: item.parkingLot.freeNum
+      };
+      spaceReamingUpdateByFreeNum(para)
+        .then(response => {
+          this.getEditDetail();
+        })
+        .catch(() => {});
+    },
+    //关闭修改余位数
+    closeEditFree(item) {
+      item.freeEdit = false;
+      this.getEditDetail();
+    },
+
     //开启修改已停车
     toEditUsed(item) {
       item.usedEdit = true;

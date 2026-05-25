@@ -13,7 +13,7 @@
         <div class="search_content_title">车主姓名</div>
         <el-input v-model="listQuery.name" placeholder="请输入"> </el-input>
       </span>
-      <span class="search_content" v-if="listQuery.verify < 1">
+      <span class="search_content">
         <div class="search_content_title">用户类型</div>
         <el-select
           v-model="listQuery.userType"
@@ -31,7 +31,7 @@
         </el-select>
       </span>
 
-      <span class="search_content" v-if="listQuery.verify > 0">
+      <!-- <span class="search_content" v-if="listQuery.verify > 0">
         <div class="search_content_title">状态</div>
         <el-select
           v-model="listQuery.status"
@@ -47,11 +47,7 @@
             :value="item.enumValue"
           />
         </el-select>
-      </span>
-      <span class="search_content" v-if="listQuery.verify == 1">
-        <div class="search_content_title">备注</div>
-        <el-input v-model="listQuery.remark" placeholder="请输入"> </el-input>
-      </span>
+      </span> -->
 
       <span
         class="search_content2"
@@ -74,6 +70,11 @@
           :default-time="['00:00:00', '23:59:59']"
         ></el-date-picker>
       </span>
+      <span class="search_content" v-if="listQuery.verify == 1">
+        <div class="search_content_title">备注</div>
+        <el-input v-model="listQuery.remark" placeholder="请输入"> </el-input>
+      </span>
+
       <el-button icon="el-icon-refresh-right" @click="resetList"
         >重置</el-button
       >
@@ -92,7 +93,7 @@
         <el-radio-button :label="-1">不通过</el-radio-button>
       </el-radio-group>
 
-      <el-dropdown
+      <!-- <el-dropdown
         @command="toStartStop"
         v-if="listQuery.verify == 1"
         v-has="{ red: 'monthlyRentalCarManagementEnable', type: 1 }"
@@ -104,7 +105,7 @@
           <el-dropdown-item :command="1"> 批量启用</el-dropdown-item>
           <el-dropdown-item :command="0">批量禁用</el-dropdown-item>
         </el-dropdown-menu>
-      </el-dropdown>
+      </el-dropdown> -->
 
       <el-button
         type="primary"
@@ -336,7 +337,8 @@
         >
           <template slot-scope="scope">
             <span class="content"
-              >{{ scope.row.beginTime }} - {{ scope.row.dueTime }}</span
+              >{{ scope.row.applyStartTime }} -
+              {{ scope.row.applyEndTime }}</span
             >
           </template>
         </el-table-column>
@@ -381,7 +383,8 @@
                 不通过</span
               >
               <span v-show="listQuery.verify == 1">
-                <span
+                审核通过
+                <!-- <span
                   class="errLine_ball"
                   v-show="scope.row.status == 0"
                 ></span>
@@ -429,11 +432,45 @@
                 >
                 <span v-show="scope.row.status == 3" class="errLine">
                   (已禁用)</span
-                >
+                > -->
               </span>
             </span>
           </template>
         </el-table-column>
+        <el-table-column
+          label="支付状态"
+          align="center"
+          :key="131"
+          min-width="100px"
+          v-if="listQuery.verify == 1"
+          show-overflow-tooltip
+        >
+          <template slot-scope="scope">
+            <span class="content">
+              <span class="onLine_ball" v-show="scope.row.status == 0"></span>
+              <span v-show="scope.row.status == 0" class="onLine"> 已支付</span>
+              <span class="onLine_ball" v-show="scope.row.status == -1"></span>
+              <span v-show="scope.row.status == -1" class="onLine">
+                已支付</span
+              >
+              <span class="onLine_ball" v-show="scope.row.status == 1"></span>
+              <span v-show="scope.row.status == 1" class="onLine"> 已支付</span>
+              <span class="onLine_ball" v-show="scope.row.status == 2"></span>
+              <span v-show="scope.row.status == 2" class="onLine"> 已支付</span>
+              <span class="offLine_ball" v-show="scope.row.status == -2"></span>
+              <span v-show="scope.row.status == -2" class="offLine">
+                未支付</span
+              >
+              <span class="blueLine_ball" v-show="scope.row.status == 4"></span>
+              <span v-show="scope.row.status == 4" class="blueLine">
+                待支付</span
+              >
+              <span class="onLine_ball" v-show="scope.row.status == 3"></span>
+              <span v-show="scope.row.status == 3" class="onLine"> 已支付</span>
+            </span>
+          </template>
+        </el-table-column>
+
         <el-table-column
           label="申请时间"
           align="center"
@@ -461,7 +498,7 @@
         <el-table-column
           label="不通过原因"
           align="center"
-          :key="15"
+          :key="16"
           min-width="110px"
           v-if="listQuery.verify == -1"
           show-overflow-tooltip
@@ -473,7 +510,7 @@
         <el-table-column
           label="操作"
           align="center"
-          :key="16"
+          :key="17"
           header-align="center"
           width="170px"
           class-name="small-padding fixed-width"
@@ -486,15 +523,15 @@
             >
               详情
             </span>
-            <span
+            <!-- <span
               class="operation_button update_btn"
               v-if="listQuery.verify == 1"
               @click="toUpdate(scope.row)"
               v-has="{ red: 'monthlyRentalCarManagementDetails', type: 1 }"
             >
               编辑
-            </span>
-            <span
+            </span> -->
+            <!-- <span
               class="operation_button update_btn"
               @click="toStartStop2(scope.row.id, 1)"
               v-show="listQuery.verify == 1"
@@ -511,7 +548,7 @@
               v-has="{ red: 'monthlyRentalCarManagementEnable', type: 1 }"
             >
               禁用
-            </span>
+            </span> -->
             <span
               class="operation_button update_btn"
               @click="toAudit(scope.row)"

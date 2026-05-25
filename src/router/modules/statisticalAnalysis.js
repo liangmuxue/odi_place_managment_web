@@ -17,6 +17,16 @@ const statisticalAnalysis = {
     name: 'DataReport',
     meta: {
       title: '数据报表',
+      icon: 'dataReport',
+      keepAlive: false
+    },
+  }, {
+    path: 'trafficFlowStatistics',
+    component: () => import('@/views/statisticalAnalysis/trafficFlowStatistics/index'),
+    name: 'TrafficFlowStatistics',
+    meta: {
+      title: '车流统计',
+      icon: 'trafficFlowStatistics',
       keepAlive: false
     },
   }, ]

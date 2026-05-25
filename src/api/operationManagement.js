@@ -243,6 +243,15 @@ export function vehicleEntryDelete(data) {
 
   })
 }
+//出入记录是否已缴费
+export function vehicleEntryPaidPayTimes(data) {
+  return request({
+    url: '/system/vehicleEntry/paidPayTimes',
+    method: 'post',
+    data
+
+  })
+}
 //出入记录批量删除
 export function vehicleEntryDeleteBatch(data) {
   return request({

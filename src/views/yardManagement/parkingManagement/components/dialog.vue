@@ -1211,9 +1211,9 @@ export default {
       if (this.$refs["parkingForm"]) {
         this.$refs["parkingForm"].resetFields();
       }
-      this.$nextTick(() => {
-        this.$refs["BDMap"].clearOverlays();
-      });
+      // this.$nextTick(() => {
+      //   this.$refs["BDMap"].clearOverlays();
+      // });
 
       if (pageType == 2) {
         this.title = "编辑";

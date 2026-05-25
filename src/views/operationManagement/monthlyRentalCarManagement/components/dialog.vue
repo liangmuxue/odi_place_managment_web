@@ -23,7 +23,7 @@
             <span class="base_dialog_condit">
               <el-form-item label="车辆类型：" prop="vehicleType">
                 <span class="base_dialog_condit_text">
-                  {{ newList.vehicleType }}
+                  {{ getVehicleTypeName(newList.vehicleType) }}
                 </span>
               </el-form-item>
             </span>
@@ -413,6 +413,7 @@ import {
   vehiclesToExamine, //月租车辆审核/批量审核
   updateRemark //修改备注
 } from "@/api/operationManagement";
+import { fieldTable } from "@/api/common";
 
 export default {
   components: {},
@@ -442,13 +443,36 @@ export default {
           { required: true, message: "请输入不通过原因描述", trigger: "blur" }
         ]
       },
+      Dictionaries: {
+        enumTypes: "RULE_VEHICLE_TYPE,RULE_PARKING_DIRECTION,VEHICLE_TYPE"
+      },
+      enumsData: {}, //字典表返回数据
 
       dialogFormVisible: false, //不同意弹窗
       dialogFormVisible2: false //不同意弹窗
     };
   },
-  created() {},
+  created() {
+    this.getFieldTable();
+  },
   methods: {
+    getFieldTable() {
+      fieldTable(this.Dictionaries).then(response => {
+        this.enumsData = response.data;
+      });
+    },
+
+    //获取车辆类型
+    getVehicleTypeName(type) {
+      let name;
+      this.enumsData.VEHICLE_TYPE.forEach(el => {
+        if (type == el.enumValue) {
+          name = el.enumName;
+        }
+      });
+      return name;
+    },
+
     //打开弹窗
     showDialog(id, type) {
       this.isShow = true;

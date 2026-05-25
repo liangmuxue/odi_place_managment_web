@@ -353,15 +353,22 @@ export default {
     },
 
     //打开注册、编辑弹窗
-    showDialog(id, pageType) {
+    showDialog(id, pageType, payTime) {
       this.pageType = pageType;
-      this.getDetials(id);
+      this.getDetials(id, payTime);
     },
     //获取详情
-    getDetials(id) {
+    getDetials(id, payTime) {
       let para = { id: id };
       vehicleEntryDetail(para).then(response => {
         this.newList = response.data;
+        if (payTime) {
+          var date = new Date(payTime);
+
+          // 获取时间戳
+          var timestamp = date.getTime();
+          this.newList.leaveTime = timestamp;
+        }
         this.getTime2();
         this.isShow = true;
         this.$nextTick(() => {
