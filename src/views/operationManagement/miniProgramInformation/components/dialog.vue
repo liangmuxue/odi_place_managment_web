@@ -440,7 +440,7 @@ export default {
   left: 150px;
   width: 500px;
 }
-.uploaddiv >>> .avatar-uploader .el-upload {
+.uploaddiv ::v-deep .avatar-uploader .el-upload {
   width: 110px;
   height: 110px;
   line-height: 110px;
@@ -450,13 +450,13 @@ export default {
   position: relative;
   overflow: hidden;
 }
-.uploaddiv >>> .avatar-uploader {
+.uploaddiv ::v-deep .avatar-uploader {
   height: 110px;
 }
-.uploaddiv >>> .avatar-uploader .el-upload:hover {
+.uploaddiv ::v-deep .avatar-uploader .el-upload:hover {
   border-color: #409eff;
 }
-.uploaddiv >>> .avatar-uploader-icon {
+.uploaddiv ::v-deep .avatar-uploader-icon {
   font-size: 24px;
   font-weight: bold;
   color: #999;
@@ -465,7 +465,7 @@ export default {
   line-height: 110px;
   text-align: center;
 }
-.uploaddiv >>> .avatar-uploader .avatar {
+.uploaddiv ::v-deep .avatar-uploader .avatar {
   width: 110px;
   height: 110px;
 }

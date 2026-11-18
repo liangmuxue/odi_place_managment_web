@@ -1,8 +1,11 @@
 let config = {
+  companyName: "zkrh",
   // serverIP: "https://jizhi-pay.ss-cas.com:4433/hiCar"
   // serverIP: "https://jizhi-pay.ss-cas.com:4433/hiCarWeb"
   // serverIP: "https://hicar.hichanceassets.cn:4321/hiCar"
   // serverIP: "https://hicar.hichanceassets.cn:4321/hiCarWeb"
+  // serverIP: "https://jizhi-pay.ss-cas.com:4463/indep"
+  // serverIP: "https://jizhi-pay.ss-cas.com:4463/indepWeb"
   // serverIP: "http://218.60.119.172:6379/hiCar"
   // serverIP: "http://218.61.32.171:8111/hiCar"
   // serverIP: "http://218.61.32.171:8102/hiCarWeb"
@@ -10,6 +13,8 @@ let config = {
   // serverIP: "http://218.60.95.37:8111/hiCar"
   // serverIP: "http://218.60.117.168:8101/hiCar"
   // serverIP: "http://218.60.117.168:8111/hiCar"
-  // serverIP: "http://218.61.32.173:8111/hiCar"
+  // serverIP: "http://218.61.32.173:8101/hiCar"
   serverIP: "http://218.61.32.173:8102/hiCarWeb"
+  // serverIP: "http://218.61.32.173:8301/indep"
+  // serverIP: "http://192.168.0.142:8101/indep"
 }

@@ -60,6 +60,15 @@
         >查询</el-button
       >
     </div>
+    <div class="btn_box">
+      <el-button
+        type="info"
+        icon="el-icon-upload2"
+        @click="toExport"
+        v-has="{ red: 'weChatUsersExport', type: 1 }"
+        >导出</el-button
+      >
+    </div>
 
     <div class="content_box">
       <el-table
@@ -234,7 +243,8 @@
 
 <script>
 import {
-  wxUserList //小程序用户列表
+  wxUserList, //小程序用户列表
+  wxUserExport//小程序用户导出
 } from "@/api/operationManagement";
 import Dialog from "./components/dialog";
 
@@ -310,6 +320,30 @@ export default {
         this.listQuery.startTime = "";
         this.listQuery.endTime = "";
       }
+    },
+    //导出
+    toExport() {
+      let para = {
+        purePhoneNumber: this.listQuery.purePhoneNumber,
+        hasPurse: this.listQuery.hasPurse,
+        noPasswordPay: this.listQuery.noPasswordPay,
+        startTime: this.listQuery.startTime,
+        endTime: this.listQuery.endTime,
+      };
+      wxUserExport(para).then(res => {
+        var content = res.data;
+        var elink = document.createElement("a");
+        elink.download = "小程序用户" + new Date().getTime() + ".xls";
+        elink.style.display = "none";
+
+        var blob = new Blob([content]);
+        elink.href = URL.createObjectURL(blob);
+
+        document.body.appendChild(elink);
+        elink.click();
+
+        document.body.removeChild(elink);
+      });
     },
 
     //查询用户列表

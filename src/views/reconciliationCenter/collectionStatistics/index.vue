@@ -4,7 +4,7 @@
       <span>实收总额统计：{{ totalMoneyList.totalAmount | getMoney }}元 </span>
       <!-- <span class="totalMoney_box_small">（实收总额=长租实收+临停实收） </span> -->
       <span class="totalMoney_box_small"
-        >（微信: {{ totalMoneyList.allWxPay | getMoney }}元；钱包余额:{{
+        >（微信实收: {{ totalMoneyList.allWxPay | getMoney }}元 + 钱包余额实收:{{
           totalMoneyList.allWalletPay | getMoney
         }}元）</span
       >
@@ -15,7 +15,7 @@
       >
       <!-- <span class="totalMoney_box_small">（临停实收=临停收款-临停退款）</span> -->
       <span class="totalMoney_box_small"
-        >（临停收款: {{ totalMoneyList.allTemporaryPay | getMoney }}元；
+        >（临停收款: {{ totalMoneyList.allTemporaryPay | getMoney }}元 - 
         临停退款:{{ totalMoneyList.allTemporaryRefund | getMoney }}元）</span
       >
       <span
@@ -70,7 +70,20 @@
     <div class="search_box">
       <span class="search_content">
         <div class="search_content_title">停车场</div>
-        <el-input v-model="listQuery.parkName" placeholder="请输入"> </el-input>
+        <el-select
+          v-model="listQuery.parkName"
+          filterable
+          clearable
+          placeholder="请输入"
+          style="width: 100%"
+        >
+          <el-option
+            v-for="item in lotNameList"
+            :key="item"
+            :label="item"
+            :value="item"
+          />
+        </el-select>
       </span>
       <span class="search_content2">
         <div class="search_content_title">日期</div>
@@ -104,7 +117,7 @@
       >
       <span class="btn_box_text"
         >*
-        以下数据仅包含微信支付现金流水，不含钱包支付数据，退款以操作时间计入报表
+        用户充值不计入实收总额；临停退款以退款操作时间计入报表；以车场为单位按查询时段汇总数据。
       </span>
     </div>
 
@@ -141,7 +154,7 @@
           label="日期"
           align="center"
           fixed
-          min-width="120px"
+          min-width="200px"
           show-overflow-tooltip
         >
           <template slot-scope="scope">
@@ -293,7 +306,7 @@
           </template>
         </el-table-column>
       </el-table>
-      <el-pagination
+      <!-- <el-pagination
         :current-page="listQuery.pageNum"
         :page-sizes="[10, 20, 30, 40, 50]"
         :page-size="listQuery.pageSize"
@@ -302,7 +315,7 @@
         layout="total, sizes, prev, pager, next, jumper"
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"
-      />
+      /> -->
     </div>
   </div>
 </template>
@@ -310,6 +323,7 @@
 <script>
 import {
   collectionStatisticsPageList, //收款统计分页
+  lotNameNames, //获取车场名称列表
   collectionStatisticsExport // 收款统计导出
 } from "@/api/reconciliationCenter";
 
@@ -320,7 +334,7 @@ export default {
     return {
       listQuery: {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 1000,
         total: 0,
         startTime: "", //开始时间
         endTime: "", //结束时间
@@ -350,7 +364,8 @@ export default {
       time: [],
       listLoading: false, //加载
       list: [], //信息
-      sharingAllList: [] //分成比例信息
+      sharingAllList: [], //分成比例信息
+      lotNameList: [] //车场名称列表
     };
   },
   watch: {
@@ -364,9 +379,15 @@ export default {
 
   created() {
     this.toSearchList();
+    this.getLotNameList();
     // this.getFieldTable();
   },
   methods: {
+    getLotNameList() {
+      lotNameNames().then(res => {
+        this.lotNameList = res.data || [];
+      });
+    },
     changeTime() {
       this.listQuery.startTime = this.time[0];
       this.listQuery.endTime = this.time[1];
@@ -382,7 +403,7 @@ export default {
     resetList() {
       this.listQuery = {
         pageNum: 1,
-        pageSize: 10,
+        pageSize: 1000,
         total: 0,
         startTime: "", //开始时间
         endTime: "", //结束时间
@@ -420,7 +441,7 @@ export default {
           if (response.data.total > 0) {
             this.listQuery.total = response.data.total; // 数据总条数
           } else {
-            this.listQuery.pageSize = 40; //每页数量
+            this.listQuery.pageSize = 1000; //每页数量
             this.listQuery.total = 0; // 数据总条数
             this.listQuery.pageNum = 1; // 当前页
           }

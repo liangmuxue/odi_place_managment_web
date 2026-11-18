@@ -115,7 +115,6 @@ import { mapGetters } from "vuex";
 // import ErrorLog from "@/components/ErrorLog";
 // import SizeSelect from "@/components/SizeSelect";
 // import Search from "@/components/HeaderSearch";
-import user from "@/store/modules/user"; // has directive
 // import { uesrDetail } from "@/api/systemset";
 // import { infoMap } from "@/api/systemset";
 
@@ -243,7 +242,6 @@ export default {
   methods: {
     getList() {
       this.listLoading = false;
-      let para = { opUserId: this.$store.getters.userId };
       // //获取账户信息
       // uesrDetail(para, this.tenantId).then(response => {
       //   this.newList = response.data;
@@ -351,7 +349,7 @@ export default {
 
     websocketonmessage(e) {
       console.log("接收消息", e);
-      const redata = JSON.parse(e.data.replace(/[\r\n]/g, ""));
+      JSON.parse(e.data.replace(/[\r\n]/g, ""));
     },
     websocketsend(Data) {
       //数据发送
@@ -764,7 +762,7 @@ export default {
     cursor: pointer;
   }
 }
-/deep/ .el-dialog__body {
+::v-deep .el-dialog__body {
   padding: 10px 30px;
 }
 </style>

@@ -878,6 +878,7 @@ export default {
       }, 100);
     },
     validateBusinessRules() {
+      console.log(111,this.form)
       const type = this.form.deductionType;
       const quantity = this.form.deductionValue;
       const salePrice = this.form.deductionSalePrice;
@@ -902,7 +903,7 @@ export default {
         ) {
           throw new Error("固定时长/固定金额的抵扣数量必须为大于0的整数");
         }
-        if (!salePrice || salePrice < 0 || this.getScale(salePrice) > 1) {
+        if ( salePrice < 0 || this.getScale(salePrice) > 1) {
           throw new Error("售价必须为大于等于0且最多1位小数");
         }
         if (topAmount != null) {

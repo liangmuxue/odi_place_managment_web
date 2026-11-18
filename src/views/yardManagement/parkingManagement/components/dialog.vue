@@ -351,7 +351,7 @@
                       @change="sharingChange(company.sharingName, index)"
                       size="small"
                     >
-                      <el-option
+                    <el-option
                         v-for="item in companyList"
                         :key="item.enumValue"
                         :label="item.enumName"
@@ -515,7 +515,7 @@
               </el-form-item>
             </span>
 
-            <span class="base_dialog_condit">
+            <span class="base_dialog_condit" style=" position: relative;">
               <el-form-item label="地图坐标" prop="coordinate">
                 <el-input
                   v-show="false"
@@ -524,6 +524,38 @@
                   class="filter-item"
                   size="mini"
                 />
+                <div style="position: absolute;width:300px;left: 148px;top: 0;">
+                  <span>
+                    经度
+                    <span v-if="pageType == 3">
+                      {{ longitude }}
+                    </span>
+                    <el-input
+                      v-else
+                      v-model="longitude"
+                      @change="coordinateChange"
+                      placeholder="经度"
+                      style="width: 100px"
+                      class="filter-item"
+                      size="mini"
+                    />
+                  </span>
+                  <span>
+                    ，纬度
+                    <span v-if="pageType == 3">
+                      {{ latitude }}
+                    </span>
+                    <el-input
+                      v-else
+                      v-model="latitude"
+                      @change="coordinateChange"
+                      placeholder="纬度"
+                      style="width: 100px"
+                      class="filter-item"
+                      size="mini"
+                    />
+                  </span>
+                </div>
               </el-form-item>
             </span>
             <div class="map_box">
@@ -606,6 +638,7 @@
 </template>
 
 <script>
+/* global config */
 import {
   checkName,
   parkingInfo,
@@ -614,6 +647,9 @@ import {
   ruleParkingLeasesListNoPage,
   ruleTemporaryParkingList
 } from "@/api/yardManagement";
+import {
+  companyList, //分页查询企业管理列表
+} from "@/api/systemset";
 
 import Cascader from "@/components/Cascader/cascader_regionIdAndNames.vue";
 import BaiduMap from "@/components/Map/mapOnload.vue";
@@ -636,126 +672,6 @@ export default {
         });
       } else {
         callback();
-      }
-    };
-    const validateTemporaryStop = (rule, value, callback) => {
-      const inputValue = this.newList.temporaryStopSharing;
-      const inputValue2 = this.newList.temporaryStopSharingTwo;
-      if (inputValue + inputValue2 > 100) {
-        callback(new Error("临停收入分成比例总和不得超过100%"));
-      }
-      // 使用正则表达式限制输入为0-100之间的数字，最多一位小数
-      const regex = /^(([1-9]?\d{0,1}(\.\d{1,2})?)|100|100\.(0){1,2})$/; // 匹配数字和最多一位小数的数字
-      if (!inputValue) {
-        if (!inputValue2) {
-          callback();
-        } else if (!regex.test(inputValue2)) {
-          callback(new Error("输入0-100的数值，最多保留一位小数"));
-        } else {
-          callback();
-        }
-      } else if (!regex.test(inputValue)) {
-        // 如果不符合正则，则报错
-        callback(new Error("输入0-100的数值，最多保留一位小数"));
-      } else {
-        if (!inputValue2) {
-          callback();
-        } else if (!regex.test(inputValue2)) {
-          callback(new Error("输入0-100的数值，最多保留一位小数"));
-        } else {
-          callback();
-        }
-      }
-    };
-    const validateTemporaryStopNew = (rule, value, callback) => {
-      console.log(this.temporaryStopSharingList);
-      let sharingList = this.temporaryStopSharingList;
-      //判断分成公司是否重复
-      function hasDuplicateField(array, field) {
-        // 提取指定字段的非空值
-        const values = array
-          .map(item => item[field])
-          .filter(val => val !== null && val !== undefined && val !== ""); // 忽略空值
-
-        // 使用 Set 去重后比较长度
-        return new Set(values).size !== values.length;
-      }
-      let hasDuplicate = hasDuplicateField(sharingList, "sharingName");
-      if (hasDuplicate) {
-        callback(new Error("分成公司重复"));
-        // console.log("是否重复", hasDuplicate);
-      } else {
-        const inputName = sharingList[0].sharingName;
-        const inputName2 = sharingList[1].sharingName;
-        const inputName3 = sharingList[2].sharingName;
-        const inputName4 = sharingList[3].sharingName;
-        const inputValue = sharingList[0].temporaryStopSharing;
-        const inputValue2 = sharingList[1].temporaryStopSharing;
-        const inputValue3 = sharingList[2].temporaryStopSharing;
-        const inputValue4 = sharingList[3].temporaryStopSharing;
-        if (inputValue + inputValue2 + inputValue3 + inputValue4 > 100) {
-          callback(new Error("收入分成比例总和不得超过100%"));
-        }
-        // 使用正则表达式限制输入为0-100之间的数字，最多一位小数
-        // const regex = /^(([1-9]?\d{0,1}(\.\d{1,2})?)|100|100\.(0){1,2})$/; // 匹配数字和最多一位小数的数字
-        // if (inputName) {
-        //   if (!inputValue) {
-        //     callback("收入分成比例请输入大于0的数值");
-        //   } else if (!regex.test(inputValue)) {
-        //     callback(
-        //       new Error("收入分成比例输入0-100的数值，最多保留一位小数")
-        //     );
-        //   }
-        // }
-        // if (inputName2) {
-        //   if (!inputValue2) {
-        //     callback("收入分成比例请输入大于0的数值");
-        //   } else if (!regex.test(inputValue2)) {
-        //     callback(
-        //       new Error("收入分成比例输入0-100的数值，最多保留一位小数")
-        //     );
-        //   }
-        // }
-        // if (inputName3) {
-        //   if (!inputValue3) {
-        //     callback("收入分成比例请输入大于0的数值");
-        //   } else if (!regex.test(inputValue3)) {
-        //     callback(
-        //       new Error("收入分成比例输入0-100的数值，最多保留一位小数")
-        //     );
-        //   }
-        // }
-        // if (inputName4) {
-        //   if (!inputValue4) {
-        //     callback("收入分成比例请输入大于0的数值");
-        //   } else if (!regex.test(inputValue4)) {
-        //     callback(
-        //       new Error("收入分成比例输入0-100的数值，最多保留一位小数")
-        //     );
-        //   }
-        // }
-        callback();
-
-        // if (!inputValue) {
-        //   if (!inputValue2) {
-        //     callback();
-        //   } else if (!regex.test(inputValue2)) {
-        //     callback(new Error("输入0-100的数值，最多保留一位小数"));
-        //   } else {
-        //     callback();
-        //   }
-        // } else if (!regex.test(inputValue)) {
-        //   // 如果不符合正则，则报错
-        //   callback(new Error("输入0-100的数值，最多保留一位小数"));
-        // } else {
-        //   if (!inputValue2) {
-        //     callback();
-        //   } else if (!regex.test(inputValue2)) {
-        //     callback(new Error("输入0-100的数值，最多保留一位小数"));
-        //   } else {
-        //     callback();
-        //   }
-        // }
       }
     };
     const validateLongTermRental = (rule, value, callback) => {
@@ -791,10 +707,13 @@ export default {
 
     return {
       step: 1,
+      companyName:"",
       pageType: 1,
       title: "新增",
       isShow: false,
       editName: null,
+      longitude: null,
+      latitude: null,
       temporaryStopSharingError: "",
       newList: {
         id: null,
@@ -817,6 +736,7 @@ export default {
         longTermRentalSharing: null, //长租分成建设发展公司
         longTermRentalSharingTwo: null, //长租分成海创物业公司
         sharingList: [], //新版分成数组
+        companyBindList: [], //企业分成数组
         address: "", //停车场区域地址
         addressId: "", //停车场区域地址id
         coordinate: "", //地图坐标
@@ -881,7 +801,7 @@ export default {
         name: [
           { required: true, message: "请输入停车场名称", trigger: "blur" },
           {
-            pattern: /^[\u4E00-\u9FA5a-zA-Z0-9_\-]{1,20}$/,
+            pattern: /^[\u4E00-\u9FA5a-zA-Z0-9_-]{1,20}$/,
             message: "请输入20以内字符，且不含特殊字符",
             trigger: "blur"
           },
@@ -963,8 +883,28 @@ export default {
   },
   created() {
     this.getRulesList();
+    console.log(111,config.companyName);
+    this.companyName = config.companyName;
+    if(this.companyName == "zkrh"){
+      this.getCompanyList();
+    }
   },
-  methods: {
+  methods: { 
+    getCompanyList() {
+      companyList().then(response => {
+        let list = response.rows;
+        let newList = [];
+        list.forEach(item => {
+          newList.push({
+            id: item.id,
+            enumName: item.companyName,
+            enumValue: item.companyName
+          });
+        });
+        this.companyList = newList;
+
+      });
+    },
     getRulesList() {
       //长租规则列表
       ruleParkingLeasesListNoPage().then(response => {
@@ -987,7 +927,7 @@ export default {
         .replace(".", "$#$")
         .replace(/\./g, "")
         .replace("$#$", ".")
-        .replace(/^(\-)*(\d+)\.(\d).*$/, "$1$2.$3");
+        .replace(/^(-)*(\d+)\.(\d).*$/, "$1$2.$3");
       if (this.newList.criticalValue > 100) {
         this.newList.criticalValue = 100; // 如果超过100，设置为100
       } else if (this.newList.criticalValue < 0) {
@@ -996,6 +936,13 @@ export default {
     },
     //选择分成公司
     sharingChange(name, index) {
+      if(this.companyName == "zkrh"){
+        this.companyList.forEach(el => {
+          if(el.enumName == name){
+            this.temporaryStopSharingList[index].companyId = el.id;
+          }
+        });
+      }
       let sharingList = this.temporaryStopSharingList;
       sharingList[index].temporaryStopSharing = null;
       if (
@@ -1138,6 +1085,8 @@ export default {
       //   data.coordinate.longitude,
       //   data.coordinate.latitude
       // );
+      this.longitude = data.coordinate.longitude;
+      this.latitude = data.coordinate.latitude;
       let arr = [data.coordinate.longitude, data.coordinate.latitude];
       this.newList.coordinate = arr.toString();
     },
@@ -1202,6 +1151,13 @@ export default {
         data.splice(0, 1);
       }
     },
+    coordinateChange() {
+      if (this.longitude && this.latitude) {
+        let arr = [this.longitude, this.latitude];
+        this.newList.coordinate = arr.toString();
+        this.$refs["parkingForm"].validateField("coordinate");
+      }
+    },
     //打开注册、编辑弹窗
     showDialog(id, pageType) {
       this.isShow = true;
@@ -1224,6 +1180,8 @@ export default {
       } else {
         this.title = "新增";
         this.timeList = ["00:00:00", "23:59:59"]; //营业时间
+        this.longitude = null;
+        this.latitude = null;
         this.photos = [];
         this.feeRules = [];
         this.internalFeeRules = [];
@@ -1277,6 +1235,7 @@ export default {
           longTermRentalSharing: null, //长租分成建设发展公司
           longTermRentalSharingTwo: null, //长租分成海创物业公司
           sharingList: [], //新版分成数组
+          companyBindList: [], //企业分成数组
           address: "", //停车场区域地址
           addressId: "", //停车场区域地址id
           coordinate: "", //地图坐标
@@ -1305,7 +1264,23 @@ export default {
         this.newList = response.data;
         let coor = this.convert2BaiduMap(this.newList.coordinate);
         this.newList.coordinate = coor;
+        console.log(coor);
+        let arr = coor.split(",");
+        this.longitude = arr[0];
+        this.latitude = arr[1];
         let temporaryStopSharingList;
+        if(config.companyName == "zkrh"){
+          let list  = this.newList.companyBindList;
+          this.newList.sharingList = []
+          list.forEach(el => {
+            this.newList.sharingList.push({
+              id: el.companyId,
+              longTermRentalSharing:0,
+              sharingName: el.companyName,
+              temporaryStopSharing: el.sharingRatio
+            });
+          });
+        }
         if (this.newList.sharingList.length == 0) {
           temporaryStopSharingList = [
             {
@@ -1499,12 +1474,22 @@ export default {
             let coor = this.newList.coordinate.split(",");
             let coordinate = this.convert2TencentMap(coor[0], coor[1]);
             let sharingList = [];
+            if(config.companyName == "zkrh"){
+              let arr = []
+              this.temporaryStopSharingList.forEach(el => {
+                if(el.sharingName){
+                  arr.push({companyId:el.companyId,companyName:el.sharingName,sharingRatio:el.temporaryStopSharing})
+                }
+              });
+              para.companyBindList = arr;
+            }else{
             this.temporaryStopSharingList.forEach(sharing => {
               if (sharing.sharingName) {
                 sharingList.push(sharing);
               }
             });
             para.sharingList = sharingList;
+          }
             para.coordinate = coordinate;
             parkingAdd(para)
               .then(response => {
@@ -1552,18 +1537,26 @@ export default {
               this.$emit("openLoading", {});
             }
             let para = this.newList;
-            // console.log(111, this.newList.coordinate);
             let coor = this.newList.coordinate.split(",");
             let coordinate = this.convert2TencentMap(coor[0], coor[1]);
             para.coordinate = coordinate;
-            console.log(222, this.temporaryStopSharingList);
             let sharingList = [];
+            if(config.companyName == "zkrh"){
+              let arr = []
+              this.temporaryStopSharingList.forEach(el => {
+                if(el.sharingName){
+                  arr.push({companyId:el.companyId,companyName:el.sharingName,sharingRatio:el.temporaryStopSharing})
+                }
+              });
+              para.companyBindList = arr;
+            }else{
             this.temporaryStopSharingList.forEach(sharing => {
               if (sharing.sharingName) {
                 sharingList.push(sharing);
               }
             });
             para.sharingList = sharingList;
+          }
 
             parkingUpadte(para)
               .then(response => {
@@ -1654,7 +1647,7 @@ export default {
     line-height: 12px;
     color: #fff;
   }
-  .uploaddiv >>> .avatar-uploader .el-upload {
+  .uploaddiv ::v-deep .avatar-uploader .el-upload {
     width: 110px;
     height: 110px;
     line-height: 110px;
@@ -1664,13 +1657,13 @@ export default {
     position: relative;
     overflow: hidden;
   }
-  .uploaddiv >>> .avatar-uploader {
+  .uploaddiv ::v-deep .avatar-uploader {
     height: 110px;
   }
-  .uploaddiv >>> .avatar-uploader .el-upload:hover {
+  .uploaddiv ::v-deep .avatar-uploader .el-upload:hover {
     border-color: #409eff;
   }
-  .uploaddiv >>> .avatar-uploader-icon {
+  .uploaddiv ::v-deep .avatar-uploader-icon {
     font-size: 24px;
     font-weight: bold;
     color: #999;
@@ -1679,7 +1672,7 @@ export default {
     line-height: 110px;
     text-align: center;
   }
-  .uploaddiv >>> .avatar-uploader .avatar {
+  .uploaddiv ::v-deep .avatar-uploader .avatar {
     width: 110px;
     height: 110px;
   }

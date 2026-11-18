@@ -3,15 +3,15 @@
     <div class="search_box">
       <span class="search_content">
         <div class="search_content_title">企业名称</div>
-        <el-input v-model="listQuery.userName" placeholder="请输入"> </el-input>
+        <el-input v-model="listQuery.companyName" placeholder="请输入"> </el-input>
       </span>
       <span class="search_content">
         <div class="search_content_title2">企业商户号</div>
-        <el-input v-model="listQuery.userName" placeholder="请输入"> </el-input>
+        <el-input v-model="listQuery.cusId" placeholder="请输入"> </el-input>
       </span>
       <span class="search_content">
-        <div class="search_content_title">关联车场</div>
-        <el-input v-model="listQuery.userName" placeholder="请输入"> </el-input>
+        <div class="search_content_title">终端ID</div>
+        <el-input v-model="listQuery.termId" placeholder="请输入"> </el-input>
       </span>
       <el-button icon="el-icon-refresh-right" @click="resetList"
         >重置</el-button
@@ -58,24 +58,24 @@
           min-width="60px"
           align="center"
         ></el-table-column>
-        <el-table-column label="企业编号" align="center" show-overflow-tooltip>
+        <!-- <el-table-column label="企业编号" align="center" show-overflow-tooltip>
           <template slot-scope="scope">
-            <span class="content">{{ scope.row.userName }}</span>
+            <span class="content">{{ scope.row.companyName }}</span>
           </template>
-        </el-table-column>
+        </el-table-column> -->
         <el-table-column label="企业名称" align="center" show-overflow-tooltip>
           <template slot-scope="scope">
-            <span class="content">{{ scope.row.nickName }}</span>
+            <span class="content">{{ scope.row.companyName }}</span>
           </template>
         </el-table-column>
         <el-table-column label="联系人" align="center" show-overflow-tooltip>
           <template slot-scope="scope">
-            <span class="content">{{ scope.row.roles[0].roleName }}</span>
+            <span class="content">{{ scope.row.contacts }}</span>
           </template>
         </el-table-column>
         <el-table-column label="联系电话" align="center" show-overflow-tooltip>
           <template slot-scope="scope">
-            <span class="content">{{ scope.row.roles[0].roleName }}</span>
+            <span class="content">{{ scope.row.contactsPhone }}</span>
           </template>
         </el-table-column>
         <el-table-column
@@ -84,10 +84,19 @@
           show-overflow-tooltip
         >
           <template slot-scope="scope">
-            <span class="content">{{ scope.row.roles[0].roleName }}</span>
+            <span class="content">{{ scope.row.cusId }}</span>
           </template>
         </el-table-column>
         <el-table-column
+          label="终端ID"
+          align="center"
+          show-overflow-tooltip
+        >
+          <template slot-scope="scope">
+            <span class="content">{{ scope.row.termId }}</span>
+          </template>
+        </el-table-column>
+        <!-- <el-table-column
           label="企业分成比例上线(%)"
           align="center"
           show-overflow-tooltip
@@ -95,10 +104,10 @@
           <template slot-scope="scope">
             <span class="content">{{ scope.row.roles[0].roleName }}</span>
           </template>
-        </el-table-column>
+        </el-table-column> -->
         <el-table-column label="关联车场" align="center" show-overflow-tooltip>
           <template slot-scope="scope">
-            <span class="content">{{ scope.row.roles[0].roleName }}</span>
+            <span class="content">{{ getParkingName(scope.row.parkingQueryVOList) }}</span>
           </template>
         </el-table-column>
         <el-table-column
@@ -115,7 +124,7 @@
         </el-table-column>
         <el-table-column label="创建时间" align="center" show-overflow-tooltip>
           <template slot-scope="scope">
-            <span class="content">{{ scope.row.createTime }}</span>
+            <span class="content">{{ scope.row.createTime | parseTime("{y}-{m}-{d} {h}:{i}:{s}") }}</span>
           </template>
         </el-table-column>
         <el-table-column
@@ -145,9 +154,9 @@
         </el-table-column>
       </el-table>
       <el-pagination
-        :current-page="listQuery.pageNum"
+        :current-page="listQuery.current"
         :page-sizes="[10, 20, 30, 40, 50]"
-        :page-size="listQuery.pageSize"
+        :page-size="listQuery.size"
         :total="listQuery.total"
         style="float: right;;margin: 10px"
         layout="total, sizes, prev, pager, next, jumper"
@@ -161,12 +170,10 @@
 
 <script>
 import {
-  userList, //用户分页查询
-  roleGetAll, //查询所有角色
-  userRemove //删除用户
+  companyList, //分页查询企业管理列表
+  companyRemove //删除企业
 } from "@/api/systemset";
 import Dialog from "./components/dialog";
-import { fieldTable } from "@/api/common";
 
 export default {
   name: "UserManagement",
@@ -174,21 +181,17 @@ export default {
   data() {
     return {
       listQuery: {
-        pageNum: 1,
-        pageSize: 10,
+        current: 1,
+        size: 10,
         total: 0,
-        userName: "", //用户名
-        roleId: null, //角色ID
-        status: null //状态
+        companyName: "", //企业名称
+        cusId: null, //商户号
+        termId: null //终端ID
       },
       selGateway: null,
-      statusList: [
-        { enumName: "启用", enumValue: 0 },
-        { enumName: "禁用", enumValue: 1 }
-      ],
       roleList: [],
       Dictionaries: {
-        enumTypes: "STATUS"
+        enumTypes: "termId"
       },
       enumsData: {}, //字典表返回数据
       listLoading: false, //加载
@@ -197,17 +200,8 @@ export default {
   },
   created() {
     this.toSearchList();
-    this.getFieldTable();
   },
   methods: {
-    getFieldTable() {
-      let para = { isConditionQuery: 1 };
-      roleGetAll(para)
-        .then(response => {
-          this.roleList = response.data;
-        })
-        .catch(() => {});
-    },
     //判断是否可选
     selectable(e) {
       if (!e.admin) {
@@ -219,19 +213,19 @@ export default {
 
     //查询用户列表
     toSearchList() {
-      this.listQuery.pageNum = 1;
+      this.listQuery.current = 1;
       this.openLoading();
       this.getList();
     },
     //重置查询条件
     resetList() {
       this.listQuery = {
-        pageNum: 1,
-        pageSize: 10,
+        current: 1,
+        size: 10,
         total: 0,
-        userName: "", //用户名
-        roleId: null, //角色ID
-        status: null //状态
+        companyName: "", //企业名称
+        cusId: null, //商户号
+        termId: null //终端ID
       };
       this.openLoading();
       this.getList();
@@ -251,19 +245,27 @@ export default {
         background: "rgba(0, 0, 0, 0.7)"
       });
     },
+    getParkingName(list){
+      let arr = [];
+      list.forEach(el => {
+        arr.push(el.parkingName);
+      });
+      return arr.join(",");
 
+    },
     //获取用户列表
     getList() {
       let para = this.listQuery;
-      userList(para)
+      companyList(para)
         .then(response => {
+          console.log(response);
           this.list = response.rows;
           if (response.total > 0) {
             this.listQuery.total = response.total; // 数据总条数
           } else {
-            this.listQuery.pageSize = 40; //每页数量
+            this.listQuery.size = 40; //每页数量
             this.listQuery.total = 0; // 数据总条数
-            this.listQuery.pageNum = 1; // 当前页
+            this.listQuery.current = 1; // 当前页
           }
           this.total = response.total;
 
@@ -296,20 +298,19 @@ export default {
       if (this.selGateway.length > 0) {
         let arr = [];
         this.selGateway.forEach(el => {
-          arr.push(el.userId);
+          arr.push(el.id);
         });
-        let text = "确认批量删除用户吗?";
+        let text = "确认批量删除企业吗?";
         if (this.selGateway.length == 1) {
-          text = "确认删除该用户吗?";
+          text = "确认删除该企业吗?";
         }
 
         this.$confirm(text, "提示", {
           type: "warning"
         }).then(() => {
-          let para = {
-            userIds: arr
-          };
-          userRemove(para).then(response => {
+          let para = arr
+          
+          companyRemove(para).then(response => {
             if (response.code == "200") {
               this.$message({
                 type: "success",
@@ -345,14 +346,14 @@ export default {
     },
     // 切换页码方法
     handleSizeChange(val) {
-      this.listQuery.pageNum = 1;
-      this.listQuery.pageSize = val;
+      this.listQuery.current = 1;
+      this.listQuery.size = val;
       this.openLoading();
       this.getList();
     },
     // 切换每页显示的方法
     handleCurrentChange(val) {
-      this.listQuery.pageNum = val;
+      this.listQuery.current = val;
       this.openLoading();
       this.getList();
     }

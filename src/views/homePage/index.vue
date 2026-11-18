@@ -444,7 +444,7 @@
                   class="monitoringCommand-main-top-title-img"
                 />
                 <span class="monitoringCommand-main-top-title-text"
-                  >海创停车场平面图</span
+                  >停车场平面图</span
                 >
                 <div class="monitoringCommand-main-top-parking" v-if="curMap">
                   <span
@@ -551,7 +551,7 @@
                   class="securityWarning-left-top-title-img"
                 />
                 <span class="securityWarning-left-top-title-text"
-                  >海创停车场平面图</span
+                  >停车场平面图</span
                 >
               </div>
               <img
@@ -700,8 +700,6 @@ import OpenlayersMap from "@/components/Map/openlayersMap"; //当日车流实时
 import OpenlayersMapCamera from "@/components/Map/openlayersMapCamera"; //当日车流实时趋势1
 import DistrictTree from "./components/districtTree";
 import videoWindow from "@/components/Video/videoWindow";
-import user from "@/store/modules/user"; // has directive
-
 import {
   lotSelect //获取车场下拉框
 } from "@/api/yardManagement";
@@ -891,7 +889,7 @@ export default {
         this.websocketsend(JSON.stringify(org));
       }, 270000);
     },
-    websocketSelect(code, checked) {
+    websocketSelect() {
       //选择设备之后执行send方法发送数据
       // let ip = this.GLOBAL.ip;
       // let str = this.userId + "_" + ip + "_1";
@@ -1225,7 +1223,6 @@ export default {
       const videoItem = this.getVideoItemById(vId);
       //设置单个播放对象全屏状态
       const videoWindow = document.getElementById(vId);
-      const body = document.getElementsByTagName("body")[0];
       if (data) {
         //大窗口态设置
         // document.getElementById("big-size-area").style.display = "block";

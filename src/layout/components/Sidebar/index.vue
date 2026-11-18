@@ -3,7 +3,7 @@
     <!-- <logo v-if="showLogo" :collapse="isCollapse" /> -->
     <!-- <div class="sidebar-head">
       <img src="../../../assets/images/logo.png" class="sidebar-head-logo" />
-      <div class="sidebar-head-title">Hi-car 海创停车场管理系统</div>
+      <div class="sidebar-head-title">海汇停 停车场管理系统</div>
     </div> -->
 
     <el-scrollbar wrap-class="scrollbar-wrapper">
@@ -36,12 +36,11 @@
 
 <script>
 import { mapGetters } from "vuex";
-import Logo from "./Logo";
 import SidebarItem from "./SidebarItem";
 import variables from "@/styles/variables.scss";
 
 export default {
-  components: { SidebarItem, Logo },
+  components: { SidebarItem },
   computed: {
     ...mapGetters(["permission_routes", "sidebar"]),
     routes() {

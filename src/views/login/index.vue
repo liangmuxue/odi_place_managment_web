@@ -15,7 +15,7 @@
             class="inputAndButton_top_img"
           />
         </div>
-        <div class="inputAndButton_top2">Hi-car 海创停车场管理系统</div>
+        <div class="inputAndButton_top2">海汇停 停车场管理系统</div>
         <el-form-item
           prop="username"
           class="input-box"
@@ -592,15 +592,13 @@ $light_gray: #eee;
     }
   }
 }
-/deep/.el-form-item__error {
+::v-deep .el-form-item__error {
   margin-left: 80px;
   margin-top: 70px;
   font-size: 14px;
-}
-/deep/input {
-  caret-color: #999 !important ;
-}
-/deep/.el-form-item__error {
   color: #22ae6c;
+}
+::v-deep input {
+  caret-color: #999 !important;
 }
 </style>

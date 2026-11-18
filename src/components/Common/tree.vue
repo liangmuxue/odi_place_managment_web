@@ -31,15 +31,15 @@ export default {
     // 配置项
     props: {
       type: Object,
-      default: {
+      default: () => ({
         value: "regionCode", // ID字段名
         label: "regionName", // 显示名称
         children: "children" // 子级字段名
-      }
+      })
     },
 
     // 选项列表数据(树形结构的对象数组)
-    options: { type: Array, default: [] },
+    options: { type: Array, default: () => [] },
 
     // 初始值
     value: { type: String, default: null },
@@ -155,18 +155,18 @@ export default {
 .el-select-dropdown__item.selected {
   font-weight: normal;
 }
-ul li >>> .el-tree .el-tree-node__content {
+ul li ::v-deep .el-tree .el-tree-node__content {
   height: auto;
   padding: 0 20px;
 }
 .el-tree-node__label {
   font-weight: normal;
 }
-.el-tree >>> .is-current .el-tree-node__label {
+.el-tree ::v-deep .is-current .el-tree-node__label {
   color: #409eff;
   font-weight: 700;
 }
-.el-tree >>> .is-current .el-tree-node__children .el-tree-node__label {
+.el-tree ::v-deep .is-current .el-tree-node__children .el-tree-node__label {
   color: #606266;
   font-weight: normal;
 }

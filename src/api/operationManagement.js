@@ -7,6 +7,17 @@ export function wxUserList(data) {
     data
   })
 }
+//小程序用户导出
+export function wxUserExport(data) {
+  return request({
+    url: '/system/wxUser/export',
+    method: 'post',
+    data,
+    responseType: 'blob' // 表明返回服务器返回的数据类型
+
+  })
+}
+
 //小程序角色详情
 export function wxUserDetail(data) {
   return request({

@@ -124,6 +124,14 @@ export function discountRecordExport(data) {
   })
 }
 
+//获取车场名称列表
+export function lotNameNames() {
+  return request({
+    url: 'system/lotName/names',
+    method: 'get',
+
+  })
+}
 //收款统计分页
 export function collectionStatisticsPageList(data) {
   return request({
@@ -217,5 +225,40 @@ export function arrearsRecordGetInfo(data) {
     url: '/system/arrearsRecord/getInfo',
     method: 'get',
     params: data
+  })
+}
+//查询钱包余额报表
+export function wxuserBalanceDailyList(data) {
+  return request({
+    url: '/system/wxuserBalanceDaily/list',
+    method: 'post',
+    data
+
+  })
+}
+//分页查询分账
+export function sharingPage(data) {
+  return request({
+    url: '/system/sharing/page',
+    method: 'get',
+    params: data
+  })
+}
+//分账合计
+export function sharingCount(data) {
+  return request({
+    url: '/system/sharing/count',
+    method: 'get',
+    params: data
+  })
+}
+//分账记录导出
+export function companyExport(data) {
+  return request({
+    url: '/system/sharing/export',
+    method: 'get',
+    params: data,
+    responseType: 'blob' // 表明返回服务器返回的数据类型
+
   })
 }

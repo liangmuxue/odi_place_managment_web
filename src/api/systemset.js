@@ -167,3 +167,62 @@ export function resourceTree(data) {
 
   })
 }
+//分页查询企业管理列表
+export function companyList(data) {
+  return request({
+    url: '/system/company/page',
+    method: 'get',
+    params: data
+
+  })
+}
+
+//查询企业信息
+export function companyGetById(data) {
+  return request({
+    url: '/system/company/getById',
+    method: 'get',
+    params: data
+
+  })
+}
+
+//新增企业管理
+export function companySave(data) {
+  return request({
+    url: '/system/company/save',
+    method: 'post',
+    data
+
+  })
+}
+
+//编辑企业管理
+export function companyUpdate(data) {
+  return request({
+    url: '/system/company/update',
+    method: 'post',
+    data
+
+  })
+}
+
+//删除企业管理
+export function companyRemove(data) {
+  return request({
+    url: '/system/company/remove',
+    method: 'delete',
+    data
+
+  })
+}
+
+//校验企业名称唯一性
+export function companyCheckNameUnique(data) {
+  return request({
+    url: '/system/company/checkNameUnique',
+    method: 'get',
+    params: data
+
+  })
+}

@@ -110,6 +110,15 @@ const reconciliationCenter = {
         icon: 'outstandingFeesRecord',
       },
     },
+    {
+      path: 'walletBalance',
+      component: () => import('@/views/reconciliationCenter/walletBalance/index'),
+      name: 'WalletBalance',
+      meta: {
+        title: '钱包余额',
+        icon: 'refundRecord',
+      },
+    },
   ]
 }
 

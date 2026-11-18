@@ -5,15 +5,8 @@ import {
 } from 'element-ui'
 import NProgress from 'nprogress' // progress bar
 import 'nprogress/nprogress.css' // progress bar style
-import {
-  getToken,
-  getTenantName,
-  removeToken
-} from '@/utils/auth' // get token from cookie
+import { getToken } from '@/utils/auth' // get token from cookie
 import getPageTitle from '@/utils/get-page-title'
-import {
-  resetRouter
-} from '@/router'
 
 NProgress.configure({
   showSpinner: false
@@ -21,16 +14,78 @@ NProgress.configure({
 
 const whiteList = ['/login', '/auth-redirect'] // no redirect whitelist
 
-const findCanTo = (path, resourceList) => {
-  let index = path.lastIndexOf('/'); // 获取最后一个/的位置
-  let lastSegment = path.substring(index + 1); // 截取最后一个/后的值        
-  const name = resourceList.find(item => item.resEname === lastSegment);
-  if (name) {
-    return true
-  } else {
-    return false
-  }
+const normalizePath = path => {
+  const p = (path || '').split('?')[0].replace(/\/+$/, '')
+  return p || '/'
+}
 
+const normalizeResCode = code => {
+  if (code == null || code === '') return ''
+  const c = String(code).trim()
+  if (!c) return ''
+  return c.startsWith('/') ? c : `/${c}`
+}
+
+const joinRoutePath = (parentPath, routePath) => {
+  if (!routePath) return normalizePath(parentPath)
+  if (routePath.startsWith('/')) return normalizePath(routePath)
+  const base = (parentPath || '').replace(/\/+$/, '')
+  return normalizePath(`${base}/${routePath}`)
+}
+
+/** 动态路由挂载后，目标 path 是否已在 accessRoutes 中注册 */
+const collectRegisteredPaths = (routes, parentPath = '') => {
+  const list = []
+  if (!routes || !routes.length) return list
+  routes.forEach(route => {
+    const full = joinRoutePath(parentPath, route.path)
+    if (full) list.push(full)
+    if (route.redirect && typeof route.redirect === 'string') {
+      list.push(normalizePath(route.redirect))
+    }
+    if (route.children && route.children.length) {
+      list.push(...collectRegisteredPaths(route.children, full))
+    }
+  })
+  return list
+}
+
+const isPathInAccessRoutes = (path, accessRoutes) => {
+  const target = normalizePath(path)
+  const paths = collectRegisteredPaths(accessRoutes)
+  return paths.includes(target)
+}
+
+const findCanTo = (path, resourceList) => {
+  const normalized = normalizePath(path)
+  if (
+    resourceList.some(
+      item => normalizeResCode(item.resCode) === normalized
+    )
+  ) {
+    return true
+  }
+  for (const item of resourceList) {
+    if (item.parentId) {
+      const parent = resourceList.find(p => p.resourceId === item.parentId)
+      if (parent && parent.resCode && item.resEname) {
+        const full = normalizePath(
+          `${normalizeResCode(parent.resCode)}/${item.resEname}`
+        )
+        if (full === normalized) return true
+      }
+    }
+  }
+  const segments = normalized.split('/').filter(Boolean)
+  if (!segments.length) return false
+  // 从末段向父级匹配 resEname（如云岗亭 /cloudBooth/index 应对齐 resEname=cloudBooth 或 index）
+  for (let i = segments.length - 1; i >= 0; i--) {
+    const seg = segments[i]
+    if (resourceList.some(item => item.resEname === seg)) {
+      return true
+    }
+  }
+  return false
 };
 const findFirstRoutePath = (menuList) => {
   for (const menu of menuList) {
@@ -92,7 +147,9 @@ router.beforeEach(async (to, from, next) => {
           router.addRoutes(accessRoutes)
           // hack method to ensure that addRoutes is complete
           // set the replace: true, so the navigation will not leave a history record
-          const canTo = findCanTo(to.fullPath, resourceList)
+          const canTo =
+            findCanTo(to.fullPath, resourceList) ||
+            isPathInAccessRoutes(to.fullPath, accessRoutes)
           if (canTo) {
             next({
               ...to,

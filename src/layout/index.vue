@@ -16,7 +16,11 @@
       />
       <sidebar class="sidebar-container" v-if="!sidebar.hide" />
       <div :class="{ sidebarHide: sidebar.hide }" class="main-container">
-        <Breadcrumb id="breadcrumb-container" class="breadcrumb-container" />
+        <Breadcrumb
+          v-if="!hideBreadcrumb"
+          id="breadcrumb-container"
+          class="breadcrumb-container"
+        />
         <app-main />
       </div>
     </div>
@@ -72,6 +76,11 @@ export default {
         withoutAnimation: this.sidebar.withoutAnimation,
         mobile: this.device === "mobile"
       };
+    },
+    hideBreadcrumb() {
+      return this.$route.matched.some(
+        record => record.meta && record.meta.hideBreadcrumb
+      );
     }
   },
   methods: {
