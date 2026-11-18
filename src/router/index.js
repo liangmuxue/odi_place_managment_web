@@ -17,7 +17,7 @@ import equipmentManagement from './modules/equipmentManagement'; //设备管理
 import statisticalAnalysis from './modules/statisticalAnalysis'; //统计分析
 import systemSettings from './modules/systemSettings'; //系统设置
 import merchantManagement from './modules/merchantManagement'; //商户管理
-import cloudBooth from './modules/cloudBooth'; //云岗亭
+// import cloudBooth from './modules/cloudBooth'; //云岗亭（当前隐藏）
 
 
 /**
@@ -102,7 +102,7 @@ export const constantRoutes = [
  */
 export const asyncRoutes = [
   homePage, //首页
-  cloudBooth, //云岗亭
+  // cloudBooth, //云岗亭（当前隐藏）
   videoManagement, //视频管理
   operationManagement, //运营管理
   reconciliationCenter, //对账中心
