@@ -1,0 +1,46 @@
+---
+description: hicar 与 zkrh 分支刻意差异；合并时保留各自配置，不当作业务代码修改
+alwaysApply: true
+---
+
+# hicar / zkrh 分支差异（合并时忽略）
+
+两条产品线共用同一套功能代码。以下文件在分支间**允许且应当不一致**，合并 `hicar` ↔ `zkrh` 时**不要**用一方覆盖另一方，也**不要**在 PR/差异里当作需要统一的「缺陷修复」。
+
+## hicar（海创 / Hi-car 交付线）
+
+| 文件 | 应保持 |
+|------|--------|
+| `public/index.html` | 页面 title：**Hi-car海创停车场管理系统** |
+| `src/settings.js` | `title`: **Hi-car 海创停车场管理系统** |
+| `src/layout/components/Sidebar/Logo.vue` | `title`: **Hi-car 海创停车场管理系统** |
+| `src/layout/components/Sidebar/index.vue` | 侧栏标题文案（含注释块）：**Hi-car 海创停车场管理系统** |
+| `src/views/login/index.vue` | 登录副标题：**Hi-car 海创停车场管理系统** |
+| `src/assets/images/logo.png` | **海创** logo 资源（与 zkrh 分支不是同一文件） |
+| `src/router/index.js` | **不注册**云岗亭：`cloudBooth` 从 `asyncRoutes` 注释掉，import 同步注释 |
+| `src/router/modules/reconciliationCenter.js` | **不展示**分账记录：`splitBillingRecords` 子路由整段注释 |
+
+接口与部署：`public/static/config.js` 中 `serverIP` 等 **hiCar / hiCarWeb** 配置属于海创环境，合并时若无环境变更需求则保留 hicar 一侧。
+
+## zkrh（中科 / 产品演示线）
+
+| 文件 | 应保持 |
+|------|--------|
+| 上述品牌文件 | 系统名称：**海汇停 停车场管理系统**（非 Hi-car 海创文案） |
+| `src/assets/images/logo.png` | **zkrh/海汇停** 侧 logo |
+| `src/router/index.js` | **启用** `cloudBooth` 于 `asyncRoutes` |
+| `src/router/modules/reconciliationCenter.js` | **启用** `splitBillingRecords` 子路由 |
+
+`public/static/config.js` 中 `companyName: "zkrh"` 及现场 `serverIP` 为 zkrh 部署配置，合并时默认保留 zkrh 一侧。
+
+## 合并操作约定
+
+1. **功能合并**：只合并业务代码（页面、API、权限逻辑等）；遇到上表文件冲突时，在**目标分支**上手工保留该分支对应列的内容。
+2. **双向合并**：`zkrh` → `hicar` 或 `hicar` → `zkrh` 均适用；禁止在合并提交中「统一品牌」或「统一菜单开关」。
+3. **验证**：合并后应用 `git diff <目标分支>@{1} -- <上表路径>` 检查，差异应仍符合本表，而不是为零。
+
+## 参考基准（2026-03 记录）
+
+- 共同功能尖：`9e92043`（云岗亭等对账等能力）
+- hicar 海创快照：`ac47b93`（品牌 + 隐藏云岗亭/分账记录）
+- 上表 8 个路径即为 `9e92043` ↔ `ac47b93` 之间的全部差异面（`config.js` 当时一致）
