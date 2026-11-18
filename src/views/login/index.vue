@@ -15,7 +15,7 @@
             class="inputAndButton_top_img"
           />
         </div>
-        <div class="inputAndButton_top2">海汇停 停车场管理系统</div>
+        <div class="inputAndButton_top2">Hi-car 海创停车场管理系统</div>
         <el-form-item
           prop="username"
           class="input-box"

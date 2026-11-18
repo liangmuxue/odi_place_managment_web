@@ -1,6 +1,6 @@
 /* eslint-env node */
 module.exports = {
-  title: '海汇停 停车场管理系统',
+  title: 'Hi-car 海创停车场管理系统',
 
   /**
    * @type {boolean} true | false
