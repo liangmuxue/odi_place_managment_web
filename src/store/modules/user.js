@@ -10,18 +10,16 @@ import {
   removeToken,
   getUserId,
   setUserId,
-  setTenantId,
-  setInitflag,
   setUserName,
   setNickName,
   setRoleName,
-  getRoleName,
   getUserName,
   getInitflag
 } from '@/utils/auth'
 import router, {
   resetRouter
 } from '@/router'
+import { loginDebug } from '@/utils/login-debug'
 
 const state = {
   token: getToken(),
@@ -88,6 +86,7 @@ const actions = {
         password: password
       }).then(response => { //用户面去空格，并将数据传入login接口中
         const data = response
+        loginDebug('api/login ok', { hasToken: !!data.token })
 
         commit('SET_TOKEN', data.token) //向vuex中存储token                                      
         // commit('SET_UID', data.userId)                                               //向vuex中存储userId 
@@ -97,7 +96,7 @@ const actions = {
         // setUserName(username) //调用utils/auth中的方法向cookie中存储username
         resolve()
       }).catch(error => {
-        console.log('act login err', error)
+        loginDebug('api/login fail', error)
         reject(error)
       })
     })
@@ -105,13 +104,14 @@ const actions = {
 
   // get user info 获取权限表
   getInfo({
-    commit,
-    state
+    commit
   }) { //引入commit方法向vuex传值,提交变量
     return new Promise((resolve, reject) => { //异步获取
       getInfo().then(response => { //调用getInfo接口来获取权限表
+        loginDebug('api/getInfo response', { code: response.code })
         const user = response.data
         if (!user) {
+          loginDebug('getInfo no user')
           reject('Verification failed, please Login again.') //如果没有结果，报错
         }
         const {
@@ -119,16 +119,15 @@ const actions = {
           nickName,
           userName,
           avatar,
-          introduction,
-          resourceList,
-          tenantId,
-          initFlag
+          resourceList
         } = user //如果有值，则将值赋给新const的对象
         //        角色                                    权限表
         // roles must be a non-empty array
         if (!roles || roles.length <= 0) { //判定是否拥有角色
+          loginDebug('getInfo roles empty')
           reject('此账号无权限,请联系管理员')
         } else {
+          loginDebug('getInfo roles ok', { count: roles.length })
           commit('SET_ROLES', roles) //将拥有的角色传给vuex
           setRoleName(roles[0].roleName)
         }
@@ -148,6 +147,7 @@ const actions = {
 
         resolve(user) //将data返回
       }).catch(error => {
+        loginDebug('api/getInfo fail', error)
         reject(error)
       })
     })

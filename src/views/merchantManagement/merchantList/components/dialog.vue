@@ -79,6 +79,27 @@
                 </el-select>
               </el-form-item>
             </span>
+            <span class="base_dialog_condit merchant-internal-limit-field">
+              <el-form-item
+                label="商户内部临停车录入上限"
+                prop="internalCarLimit"
+              >
+                <span class="base_dialog_condit_text" v-if="pageType == 3">
+                  {{ displayInternalCarLimit }}
+                </span>
+                <el-input
+                  v-else
+                  v-model="internalCarLimitInput"
+                  placeholder="请输入大于等于0的整数"
+                  style="width: 72%"
+                  class="filter-item merchant-internal-limit-input"
+                  size="small"
+                  maxlength="9"
+                  @input="onInternalCarLimitInput"
+                  @blur="onInternalCarLimitBlur"
+                />
+              </el-form-item>
+            </span>
             <span class="base_dialog_condit">
               <el-form-item label="备注" prop="memo">
                 <el-input
@@ -140,6 +161,18 @@ export default {
           callback();
         });
     };
+    const validateInternalCarLimit = (rule, value, callback) => {
+      if (value === "" || value === null || value === undefined) {
+        callback(new Error("请输入商户内部临停车录入上限"));
+        return;
+      }
+      const n = Number(value);
+      if (!Number.isInteger(n) || n < 0) {
+        callback(new Error("请输入大于等于0的整数"));
+        return;
+      }
+      callback();
+    };
     return {
       pageType: 1,
       title: "新增",
@@ -151,9 +184,11 @@ export default {
         tel: "",
         parkingLotId: null,
         parkingLotName: "",
+        internalCarLimit: 0,
         memo: ""
       },
       parkingList: [],
+      internalCarLimitInput: "0",
       rules: {
         merchantName: [
           { required: true, message: "请输入商户名称", trigger: "blur" },
@@ -172,9 +207,20 @@ export default {
         ],
         parkingLotId: [
           { required: true, message: "请选择停车场", trigger: "blur" }
+        ],
+        internalCarLimit: [
+          { required: true, message: "请输入商户内部临停车录入上限", trigger: "blur" },
+          { validator: validateInternalCarLimit, trigger: ["blur", "change"] }
         ]
       }
     };
+  },
+  computed: {
+    displayInternalCarLimit() {
+      const v = this.newList.internalCarLimit;
+      if (v === null || v === undefined || v === "") return "0";
+      return v;
+    }
   },
   created() {
     this.getparking();
@@ -185,12 +231,42 @@ export default {
         this.parkingList = response.data;
       });
     },
+    onInternalCarLimitInput(val) {
+      const digits = String(val == null ? "" : val).replace(/\D/g, "");
+      const trimmed = digits.replace(/^0+(?=\d)/, "");
+      this.internalCarLimitInput = trimmed;
+      if (trimmed === "") {
+        this.newList.internalCarLimit = "";
+      } else {
+        this.newList.internalCarLimit = Number(trimmed);
+      }
+    },
+    onInternalCarLimitBlur() {
+      if (
+        this.internalCarLimitInput === "" ||
+        this.newList.internalCarLimit === "" ||
+        this.newList.internalCarLimit === null ||
+        this.newList.internalCarLimit === undefined
+      ) {
+        this.internalCarLimitInput = "0";
+        this.newList.internalCarLimit = 0;
+      }
+    },
+    syncInternalCarLimitInputFromModel() {
+      const v = this.newList.internalCarLimit;
+      if (v === "" || v === null || v === undefined) {
+        this.internalCarLimitInput = "";
+      } else {
+        this.internalCarLimitInput = String(v);
+      }
+    },
     //打开注册、编辑弹窗
     showDialog(id, pageType) {
       this.isShow = true;
       this.pageType = pageType;
       if (this.$refs["merchantForm"]) {
         this.$refs["merchantForm"].resetFields();
+        this.syncInternalCarLimitInputFromModel();
       }
 
       if (pageType == 2) {
@@ -208,8 +284,10 @@ export default {
           tel: "",
           parkingLotId: null,
           parkingLotName: "",
+          internalCarLimit: 0,
           memo: ""
         };
+        this.internalCarLimitInput = "0";
         if (this.$refs["merchantForm"]) {
           this.$nextTick(() => {
             this.$refs["merchantForm"].clearValidate();
@@ -228,6 +306,10 @@ export default {
         this.newList.tel = data.tel;
         this.$set(this.newList, "parkingLotId", data.parkingLotId);
         this.newList.parkingLotName = data.parkingLotName;
+        const limit = data.internalCarLimit;
+        this.newList.internalCarLimit =
+          limit !== null && limit !== undefined && limit !== "" ? Number(limit) : 0;
+        this.syncInternalCarLimitInputFromModel();
         this.newList.memo = data.memo;
       });
     },
@@ -259,6 +341,7 @@ export default {
               contact: this.newList.contact,
               tel: this.newList.tel,
               parkingLotId: this.newList.parkingLotId,
+              internalCarLimit: Number(this.newList.internalCarLimit),
               memo: this.newList.memo
             };
 
@@ -308,6 +391,7 @@ export default {
               contact: this.newList.contact,
               tel: this.newList.tel,
               parkingLotId: this.newList.parkingLotId,
+              internalCarLimit: Number(this.newList.internalCarLimit),
               memo: this.newList.memo
             };
 
@@ -372,5 +456,21 @@ export default {
   top: 0;
   left: 300px;
   width: 500px;
+}
+.merchant-internal-limit-field {
+  ::v-deep .el-form-item__label {
+    width: 200px;
+    white-space: nowrap;
+    line-height: 32px;
+    padding-right: 12px;
+  }
+  ::v-deep .el-form-item__error {
+    margin-left: 200px;
+  }
+}
+.merchant-internal-limit-input {
+  ::v-deep .el-input__inner {
+    text-align: left;
+  }
 }
 </style>

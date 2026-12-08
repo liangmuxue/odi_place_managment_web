@@ -58,6 +58,15 @@ const specificVehicleManagement = {
         icon: 'specificVehicleManagement'
       }
     },
+    {
+      path: 'employeeParkingVehicle',
+      component: () => import('@/views/specificVehicleManagement/employeeParkingVehicle/index'),
+      name: 'EmployeeParkingVehicle',
+      meta: {
+        title: '员工优惠车',
+        icon: 'specificVehicleManagement'
+      }
+    }
 
   ]
 }

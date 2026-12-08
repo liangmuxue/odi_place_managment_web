@@ -7,12 +7,22 @@ import NProgress from 'nprogress' // progress bar
 import 'nprogress/nprogress.css' // progress bar style
 import { getToken } from '@/utils/auth' // get token from cookie
 import getPageTitle from '@/utils/get-page-title'
+import { loginDebug } from '@/utils/login-debug'
 
 NProgress.configure({
   showSpinner: false
 }) // NProgress Configuration
 
 const whiteList = ['/login', '/auth-redirect'] // no redirect whitelist
+
+/** Element UI Message 只接受字符串，勿传入 axios/res 对象 */
+const toErrorMessage = (error, fallback = 'Has Error') => {
+  if (error == null || error === '') return fallback
+  if (typeof error === 'string') return error
+  if (typeof error.message === 'string' && error.message) return error.message
+  if (typeof error.msg === 'string' && error.msg) return error.msg
+  return fallback
+}
 
 const normalizePath = path => {
   const p = (path || '').split('?')[0].replace(/\/+$/, '')
@@ -92,12 +102,13 @@ const findFirstRoutePath = (menuList) => {
     if (menu.resType == 3) {
       if (menu.parentId) {
         const name = menuList.find(item => item.resourceId === menu.parentId);
-        const path = name.resCode + '/' + menu.resEname;
+        if (!name || !name.resCode) continue;
+        const path = normalizeResCode(name.resCode) + '/' + menu.resEname;
         if (path) return path;
 
       } else {
 
-        const path = menu.resCode;
+        const path = normalizeResCode(menu.resCode);
         if (path) return path;
       }
     }
@@ -114,6 +125,7 @@ router.beforeEach(async (to, from, next) => {
 
   // determine whether the user has logged in     获取cookie中存储的token
   const hasToken = getToken()
+  loginDebug('beforeEach', { to: to.fullPath, from: from.fullPath, hasToken })
   if (hasToken) {
     if (to.path === '/login') {
       // if is logged in, redirect to the home page   如果path=/login，直接跳转入首页
@@ -128,28 +140,42 @@ router.beforeEach(async (to, from, next) => {
 
       // determine whether the user has obtained his permission roles through getInfo     判断用户是否已通过getinfo获得其权限角色
       const hasRoles = store.getters.roles && store.getters.roles.length > 0
+      loginDebug('hasRoles', { hasRoles, roles: store.getters.roles })
       if (hasRoles) {
 
         next()
       } else {
         try {
+          loginDebug('getInfo start')
           //get user info
           //note: roles must be a object array! such as: ['admin'] or ,['developer','editor']
           //调用user中的getInfo方法中获取权限表，并将返回的data中的resourceList赋值给{resourceList}的resourceList属性
           const {
             resourceList
           } = await store.dispatch('user/getInfo')
+          loginDebug('getInfo ok', {
+            resourceListLen: resourceList && resourceList.length
+          })
           // let rolesReal = roles;                 将resourceList赋值给permission
           let permission = resourceList
           // generate accessible routes map based on roles         向store中的permission.js文件中的generateRoutes方法传值permission
           const accessRoutes = await store.dispatch('permission/generateRoutes', permission) //返回拥有权限的路由表并赋值给accessRoutes
           // dynamically add accessible routes 挂载有权限的路由列表
           router.addRoutes(accessRoutes)
+          loginDebug('addRoutes done', {
+            accessRoutesLen: accessRoutes && accessRoutes.length
+          })
           // hack method to ensure that addRoutes is complete
           // set the replace: true, so the navigation will not leave a history record
           const canTo =
             findCanTo(to.fullPath, resourceList) ||
             isPathInAccessRoutes(to.fullPath, accessRoutes)
+          const firstPath = findFirstRoutePath(resourceList)
+          loginDebug('route decision', {
+            target: to.fullPath,
+            canTo,
+            firstPath
+          })
           if (canTo) {
             next({
               ...to,
@@ -157,7 +183,6 @@ router.beforeEach(async (to, from, next) => {
             })
           } else {
             // //获取第一个权限页面并跳转
-            const firstPath = findFirstRoutePath(resourceList);
             next({
               path: firstPath,
               replace: true
@@ -165,9 +190,10 @@ router.beforeEach(async (to, from, next) => {
           }
 
         } catch (error) {
+          loginDebug('getInfo fail', error)
           // remove token and go to login page to re-login
           await store.dispatch('user/resetToken')
-          Message.error(error || 'Has Error')
+          Message.error(toErrorMessage(error))
           next(`/login?redirect=/homePage`)
           NProgress.done()
         }

@@ -563,7 +563,7 @@
                 v-if="isShow"
                 @getLocation="getLocation"
                 :pageType="pageType"
-                ref="BDMap"
+                ref="BMap"
               ></BaiduMap>
             </div>
           </div>
@@ -894,6 +894,7 @@ export default {
       companyList().then(response => {
         let list = response.rows;
         let newList = [];
+        if(list.length > 0){
         list.forEach(item => {
           newList.push({
             id: item.id,
@@ -901,6 +902,7 @@ export default {
             enumValue: item.companyName
           });
         });
+      }
         this.companyList = newList;
 
       });
@@ -1168,7 +1170,7 @@ export default {
         this.$refs["parkingForm"].resetFields();
       }
       // this.$nextTick(() => {
-      //   this.$refs["BDMap"].clearOverlays();
+      //   this.$refs["BMap"].clearOverlays();
       // });
 
       if (pageType == 2) {
@@ -1252,7 +1254,7 @@ export default {
         }
         this.$nextTick(() => {
           setTimeout(() => {
-            this.$refs["BDMap"].openDraw();
+            this.$refs["BMap"].openDraw();
           }, 300);
         });
       }
@@ -1262,6 +1264,7 @@ export default {
       let para = { id: id };
       parkingInfo(para).then(response => {
         this.newList = response.data;
+        this.editName = this.newList.name;
         let coor = this.convert2BaiduMap(this.newList.coordinate);
         this.newList.coordinate = coor;
         console.log(coor);
@@ -1410,10 +1413,10 @@ export default {
         }
         let coordinate = response.data.coordinate.split(",");
         this.$nextTick(() => {
-          this.$refs["BDMap"].selectToLocation(coordinate[0], coordinate[1]);
+          this.$refs["BMap"].selectToLocation(coordinate[0], coordinate[1]);
           if (this.pageType == 2) {
             setTimeout(() => {
-              this.$refs["BDMap"].openDraw();
+              this.$refs["BMap"].openDraw();
             }, 300);
           }
         });

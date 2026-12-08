@@ -58,11 +58,6 @@ export const constantRoutes = [
     }]
   },
   {
-    path: '*',
-    component: () => import('@/views/login/index'),
-    hidden: true
-  },
-  {
     path: '/login',
     component: () => import('@/views/login/index'),
     hidden: true
@@ -89,7 +84,6 @@ export const constantRoutes = [
   // operationManagement, //运营管理
   // reconciliationCenter, //对账中心
   // yardManagement, //车场管理
-  // specificVehicleManagement, //特定车管理
   // equipmentManagement, //设备管理
   // statisticalAnalysis, //统计分析
   // systemSettings, //系统设置
@@ -117,7 +111,7 @@ export const asyncRoutes = [
   /** when your routing map is too long, you can split it into small modules **/
 
   // 404 page must be placed at the end !!!
-  // { path: '*', redirect: '/404', hidden: true },
+  { path: '*', redirect: '/404', hidden: true },
 
 ]
 

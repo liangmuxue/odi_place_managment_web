@@ -172,6 +172,7 @@ import {
 import {
   lotSelectAll //获取车场下拉框
 } from "@/api/yardManagement";
+import { mergeMerchantInternalCarTree } from "@/utils/merchantRoleResourceTree";
 
 export default {
   components: {},
@@ -341,37 +342,54 @@ export default {
       if (this.newList && this.newList.rightType != null) {
         para.rightType = this.newList.rightType;
       }
-      return resourceTree(para)
-        .then(response => {
-          let list = response.data || [];
+      const isMerchantRole =
+        this.newList && Number(this.newList.rightType) === 2;
+      const normalTreeReq = isMerchantRole
+        ? resourceTree({ rightType: 1 }).catch(() => ({ data: [] }))
+        : Promise.resolve(null);
+      return Promise.all([resourceTree(para), normalTreeReq])
+        .then(([response, normalRes]) => {
+          let list = (response && response.data) || [];
           // 商户角色下，前端再做一层过滤：
           // - 去掉所有本身为 rightType=1 且整条祖先链中都没有 rightType 为 2 或 3 的节点；
           // - 保留 rightType 为 2/3 的节点及其子树；
           // - 对于位于 2/3 子树下的 rightType=1 节点，仅禁用不隐藏（由 getResourceDisabledFn 控制）。
-          if (this.newList && this.newList.rightType === 2) {
+          if (isMerchantRole) {
             list = this.filterRoleListForMerchant(list);
+            const fullTree = (normalRes && normalRes.data) || [];
+            if (fullTree.length) {
+              list = mergeMerchantInternalCarTree(list, fullTree);
+            }
           }
           this.roleList = list;
-          // 新增商户角色时，功能权限树默认全部选中
-          this.$nextTick(() => {
-            if (
-              this.$refs.tree &&
-              this.pageType === 1 &&
-              this.newList &&
-              this.newList.rightType === 2 &&
-              (!this.newList.resourceIdList ||
-                this.newList.resourceIdList.length === 0)
-            ) {
-              const allKeys = this.getAllResourceIds(this.roleList, true);
-              if (allKeys && allKeys.length) {
-                this.$refs.tree.setCheckedKeys(allKeys);
-                this.newList.resourceIdList = allKeys.toString();
-                this.merchantAutoSelected = true;
-              }
-            }
-          });
+          this.applyMerchantDefaultResourceCheck();
         })
         .catch(() => {});
+    },
+    // 新增商户角色时，功能权限树（含内部临停车）默认全部勾选
+    applyMerchantDefaultResourceCheck() {
+      this.$nextTick(() => {
+        if (
+          !this.$refs.tree ||
+          this.pageType !== 1 ||
+          !this.newList ||
+          Number(this.newList.rightType) !== 2
+        ) {
+          return;
+        }
+        if (
+          this.newList.resourceIdList &&
+          this.newList.resourceIdList.length
+        ) {
+          return;
+        }
+        const allKeys = this.getAllResourceIds(this.roleList, true);
+        if (allKeys && allKeys.length) {
+          this.$refs.tree.setCheckedKeys(allKeys);
+          this.newList.resourceIdList = allKeys.toString();
+          this.merchantAutoSelected = true;
+        }
+      });
     },
     //选择数据权限
     handleSelectionChange(list) {
