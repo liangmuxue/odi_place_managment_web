@@ -47,6 +47,10 @@
             <div class="v">{{ detail.plate }}</div>
           </div>
           <div class="detail-item">
+            <div class="k">车牌颜色</div>
+            <div class="v">{{ plateColorLabel }}</div>
+          </div>
+          <div class="detail-item">
             <div class="k">车主姓名</div>
             <div class="v">{{ detail.ownerName }}</div>
           </div>
@@ -131,7 +135,7 @@
 
 <script>
 import { employeeParkingVehicleDetail } from '@/api/employeeParkingVehicle'
-import { formatEmpHours, pickCreatorName } from '../empDisplay'
+import { formatEmpHours, pickCreatorName, plateColorName } from '../empDisplay'
 
 export default {
   name: 'DetailDialog',
@@ -166,6 +170,9 @@ export default {
     },
     creatorName() {
       return pickCreatorName(this.detail, this.nickMap)
+    },
+    plateColorLabel() {
+      return plateColorName(this.detail && this.detail.plateColor)
     },
     nextResetText() {
       const d = new Date()

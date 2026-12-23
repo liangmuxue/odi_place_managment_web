@@ -10,6 +10,16 @@
       <el-form-item label="车牌号" prop="plate">
         <el-input v-model="form.plate" maxlength="12" placeholder="请输入车牌号" />
       </el-form-item>
+      <el-form-item label="车牌颜色" prop="plateColor">
+        <el-select v-model="form.plateColor" placeholder="请选择车牌颜色" style="width:100%">
+          <el-option
+            v-for="item in plateColorOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="车主姓名" prop="ownerName">
         <el-input v-model="form.ownerName" placeholder="请输入车主姓名" />
       </el-form-item>
@@ -90,8 +100,10 @@ import {
   employeeParkingVehicleDetail,
   employeeParkingVehicleUpdate
 } from '@/api/employeeParkingVehicle'
+import { PLATE_COLOR_OPTIONS } from '../empDisplay'
 const emptyForm = () => ({
   plate: '',
+  plateColor: 4,
   ownerName: '',
   phone: '',
   employeeNo: '',
@@ -117,9 +129,11 @@ export default {
       submitting: false,
       remainTouched: false,
       oldLotOptions: [],
+      plateColorOptions: PLATE_COLOR_OPTIONS,
       form: emptyForm(),
       rules: {
         plate: [{ required: true, message: '请输入车牌号', trigger: 'blur' }],
+        plateColor: [{ required: true, message: '请选择车牌颜色', trigger: 'change' }],
         ownerName: [{ required: true, message: '请输入车主姓名', trigger: 'blur' }],
         phone: [{ required: true, message: '请输入手机号', trigger: 'blur' }],
         lotIdList: [{ type: 'array', required: true, min: 1, message: '请选择适用车场', trigger: 'change' }],
@@ -195,6 +209,7 @@ export default {
           const d = res.data || {}
           this.form = {
             plate: d.plate || '',
+            plateColor: d.plateColor != null && d.plateColor !== '' ? Number(d.plateColor) : 4,
             ownerName: d.ownerName || '',
             phone: d.phone || '',
             employeeNo: d.employeeNo || '',
@@ -221,6 +236,7 @@ export default {
     buildPayload() {
       const payload = {
         plate: this.form.plate,
+        plateColor: this.form.plateColor,
         ownerName: this.form.ownerName,
         phone: this.form.phone,
         employeeNo: this.form.employeeNo,

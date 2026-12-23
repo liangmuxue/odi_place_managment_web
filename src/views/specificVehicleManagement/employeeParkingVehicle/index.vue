@@ -8,18 +8,14 @@
           class="log-tab-label"
           v-has="{ red: 'employeeParkingVehicleOperationLog', type: 1 }"
         >
-          <span>操作日志</span>
-          <el-badge
-            v-if="logBadgeText"
-            :value="logBadgeText"
-            class="log-badge"
-          />
+          操作日志
+          <span class="log-tab-count" :class="{ 'is-active': activeTab === 'log' }">{{ logTotal }}</span>
         </span>
       </el-tab-pane>
     </el-tabs>
 
     <template v-if="activeTab === 'list'">
-      <div class="search_box emp-filter-row">
+      <div class="search_box emp-filter-grid">
         <span class="search_content">
           <div class="search_content_title">车牌号</div>
           <el-input v-model="listQuery.plate" clearable placeholder="请输入车牌号" />
@@ -52,7 +48,7 @@
             <el-option :value="0" label="停用" />
           </el-select>
         </span>
-        <span class="search_content">
+        <span class="search_content2 emp-search-time">
           <div class="search_content_title">剩余时长</div>
           <div class="remain-range-box">
             <input
@@ -74,11 +70,11 @@
             />
           </div>
         </span>
-        <span class="search_content">
+        <span class="search_content emp-filter-creator">
           <div class="search_content_title">创建人</div>
           <el-input v-model="listQuery.createdBy" clearable placeholder="请输入创建人" />
         </span>
-        <span class="search_content2 emp-search-time">
+        <span class="search_content2 emp-search-time emp-filter-created-at">
           <div class="search_content_title">创建时间</div>
           <el-date-picker
             v-model="createTimeRange"
@@ -132,6 +128,9 @@
           <el-table-column type="selection" width="40" />
           <el-table-column type="index" label="序号" width="55" align="center" />
           <el-table-column prop="plate" label="车牌号" align="center" min-width="100" show-overflow-tooltip />
+          <el-table-column label="车牌颜色" align="center" width="90" show-overflow-tooltip>
+            <template slot-scope="scope">{{ plateColorLabel(scope.row) }}</template>
+          </el-table-column>
           <el-table-column prop="ownerName" label="车主姓名" align="center" show-overflow-tooltip />
           <el-table-column prop="phone" label="车主手机" align="center" min-width="100" show-overflow-tooltip />
           <el-table-column prop="employeeNo" label="工号" align="center" show-overflow-tooltip />
@@ -236,8 +235,8 @@ import OperationLog from './components/OperationLog'
 import {
   formatEmpHours,
   pickCreatorName,
-  formatLogBadgeCount,
-  loadUserNickMap
+  loadUserNickMap,
+  plateColorName
 } from './empDisplay'
 
 export default {
@@ -289,9 +288,6 @@ export default {
       const m = String(d.getMonth() + 1).padStart(2, '0')
       return `${y}-${m}-01 00:00`
     },
-    logBadgeText() {
-      return formatLogBadgeCount(this.logTotal)
-    }
   },
   created() {
     lotSelect().then(res => {
@@ -315,6 +311,9 @@ export default {
     },
     creatorName(row) {
       return pickCreatorName(row, this.nickMap)
+    },
+    plateColorLabel(row) {
+      return plateColorName(row && row.plateColor)
     },
     loadNickMap() {
       loadUserNickMap().then(map => {
@@ -521,23 +520,40 @@ export default {
 .rule-strip b {
   color: #009688;
 }
-.emp-filter-row {
+.emp-filter-grid {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(280px, 490px) auto;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 10px;
   height: auto !important;
   min-height: 40px;
-  flex-wrap: wrap;
-  align-items: center;
-  row-gap: 10px;
 }
-.emp-filter-row .filter-actions {
+.emp-filter-grid .search_content,
+.emp-filter-grid .search_content2 {
+  flex: none;
+  width: 100%;
+  max-width: none;
+  margin-right: 0;
+  min-width: 0;
+}
+.emp-filter-creator {
+  grid-column: 1;
+}
+.emp-filter-created-at {
+  grid-column: 2 / 4;
+}
+.emp-filter-grid .filter-actions {
+  grid-column: 4;
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-left: auto;
+  margin-left: 0;
   flex-shrink: 0;
+  white-space: nowrap;
 }
 .emp-search-time {
-  flex: 1 1 420px;
-  max-width: 520px;
+  min-width: 0;
 }
 .emp-toolbar {
   height: auto !important;
@@ -563,6 +579,7 @@ export default {
 /* 剩余时长：单格宽度，框内最小-最大（对齐其它 search_content 输入框） */
 .remain-range-box {
   flex: 1;
+  width: 100%;
   min-width: 0;
   display: flex;
   align-items: center;
@@ -571,7 +588,7 @@ export default {
   border: 1px solid #dcdfe6;
   border-radius: 0 4px 4px 0;
   background: #fff;
-  padding: 0 8px;
+  padding: 0 11px;
 }
 .remain-range-box:focus-within {
   border-color: #009688;
@@ -618,20 +635,32 @@ export default {
   color: #f56c6c;
   font-weight: 500;
 }
+.emp-parking-page >>> .el-tabs__item {
+  overflow: visible;
+}
 .log-tab-label {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
   vertical-align: middle;
 }
-.log-badge >>> .el-badge__content {
-  position: static;
-  transform: none;
-  vertical-align: middle;
+.log-tab-count {
+  display: inline-block;
+  min-width: 18px;
   height: 18px;
   line-height: 18px;
-  padding: 0 6px;
-  font-variant-numeric: tabular-nums;
+  padding: 0 5px;
+  margin-left: 4px;
+  border-radius: 9px;
+  background: #f0f2f5;
+  color: #909399;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  box-sizing: border-box;
+}
+.log-tab-count.is-active {
+  background: #e0f2f1;
+  color: #009688;
 }
 .emp-parking-page >>> .emp-op-col .cell {
   overflow: visible;

@@ -2,6 +2,23 @@ import { parseTime } from '@/utils'
 import { getNickName, getUserName } from '@/utils/auth'
 import { userList } from '@/api/systemset'
 
+/** 车牌颜色 plateColor */
+export const PLATE_COLOR_OPTIONS = [
+  { value: 0, label: '黑色' },
+  { value: 1, label: '白色' },
+  { value: 4, label: '蓝色' },
+  { value: 5, label: '黄色' },
+  { value: 8, label: '绿色' },
+  { value: 99, label: '其他' }
+]
+
+export function plateColorName(val) {
+  if (val == null || val === '') return '-'
+  const n = Number(val)
+  const item = PLATE_COLOR_OPTIONS.find(o => o.value === n)
+  return item ? item.label : '-'
+}
+
 /** 员工优惠车：时长展示（一位小数） */
 export function formatEmpHours(val) {
   const n = Number(val)
