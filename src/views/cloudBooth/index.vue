@@ -65,7 +65,7 @@
             @row-click="onPassRowClick"
           >
             <el-table-column prop="licensePlate" label="车牌号" min-width="96" show-overflow-tooltip />
-            <el-table-column label="方向" width="52" align="center">
+            <el-table-column label="方向" width="66" align="center">
               <template slot-scope="{ row }">
                 <span :class="row.direction === 2 ? 'dir-out' : 'dir-in'">
                   {{ row.directionName || (row.direction === 2 ? '出场' : '入场') }}
@@ -952,6 +952,7 @@ $booth-primary-light: #e0f2f1;
   gap: 10px;
   min-height: 0;
   overflow: hidden;
+  padding: 10px;
 }
 .right-col {
   display: grid;
