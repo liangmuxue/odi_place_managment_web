@@ -1,0 +1,48 @@
+/* 数字框：步进钮在右侧，缩小尺寸且不与输入文字重叠 */
+.emp-input-number.el-input-number {
+  width: 100%;
+}
+.emp-input-number.el-input-number.is-controls-right ::v-deep .el-input__inner {
+  text-align: left;
+  padding-left: 12px;
+  padding-right: 32px;
+}
+.emp-input-number.el-input-number.is-controls-right ::v-deep .el-input-number__increase,
+.emp-input-number.el-input-number.is-controls-right ::v-deep .el-input-number__decrease {
+  width: 24px;
+  height: 17px;
+  line-height: 17px;
+  font-size: 11px;
+}
+.emp-input-number.el-input-number.is-controls-right ::v-deep .el-input-number__increase {
+  top: 2px;
+  border-bottom: 1px solid #dcdfe6;
+}
+.emp-input-number.el-input-number.is-controls-right ::v-deep .el-input-number__decrease {
+  bottom: 2px;
+}
+.emp-input-number.el-input-number--small.is-controls-right ::v-deep .el-input__inner {
+  padding-right: 28px;
+}
+.emp-input-number.el-input-number--small.is-controls-right ::v-deep .el-input-number__increase,
+.emp-input-number.el-input-number--small.is-controls-right ::v-deep .el-input-number__decrease {
+  width: 22px;
+  height: 14px;
+  line-height: 14px;
+  font-size: 10px;
+}
+.emp-input-number.el-input-number--small.is-controls-right ::v-deep .el-input-number__increase {
+  top: 1px;
+}
+.emp-input-number.el-input-number--small.is-controls-right ::v-deep .el-input-number__decrease {
+  bottom: 1px;
+}
+
+/* 筛选区等：无步进钮，与普通搜索框一致 */
+.emp-input-number.emp-range-number.el-input-number ::v-deep .el-input-number__increase,
+.emp-input-number.emp-range-number.el-input-number ::v-deep .el-input-number__decrease {
+  display: none;
+}
+.emp-input-number.emp-range-number.el-input-number ::v-deep .el-input__inner {
+  padding-right: 12px;
+}

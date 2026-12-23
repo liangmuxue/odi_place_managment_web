@@ -16,6 +16,27 @@
         <el-input v-model="listQuery.masterName" placeholder="请输入">
         </el-input>
       </span>
+      <span class="search_content">
+        <div class="search_content_title_long">创建商户</div>
+        <el-input
+          v-model="listQuery.merchantName"
+          placeholder="请输入"
+          clearable
+        >
+        </el-input>
+      </span>
+      <!-- <span class="search_content">
+        <div class="search_content_title">来源</div>
+        <el-select
+          v-model="listQuery.sourceType"
+          placeholder="全部"
+          clearable
+          style="width: 100%"
+        >
+          <el-option label="平台" :value="0" />
+          <el-option label="商户" :value="1" />
+        </el-select>
+      </span> -->
       <span class="search_content2">
         <div class="search_content_title">创建时间</div>
         <el-date-picker
@@ -129,6 +150,16 @@
           </template>
         </el-table-column>
         <el-table-column
+          label="创建商户"
+          min-width="120px"
+          align="center"
+          show-overflow-tooltip
+        >
+          <template slot-scope="scope">
+            <span class="content">{{ formatCreateMerchant(scope.row) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column
           label="创建时间"
           min-width="130px"
           align="center"
@@ -212,6 +243,8 @@ export default {
         parkingLotName: "", //停车场名
         masterName: "", //车主姓名
         licensePlate: "", //车牌号
+        merchantName: "", // 创建商户，名称模糊检索（按商户筛）
+        sourceType: null, // 按来源筛 0-平台 1-商户
         startTime: "", //开始时间
         endTime: "" //结束时间
       },
@@ -243,6 +276,33 @@ export default {
       });
       return names.toString();
     },
+    formatCreateMerchant(row) {
+      const name = row.merchantName;
+      if (name !== null && name !== undefined && String(name).trim() !== "") {
+        return name;
+      }
+      return "无";
+    },
+    buildListParams() {
+      const q = this.listQuery;
+      const para = {
+        pageNum: q.pageNum,
+        pageSize: q.pageSize,
+        parkingLotName: q.parkingLotName,
+        masterName: q.masterName,
+        licensePlate: q.licensePlate,
+        startTime: q.startTime,
+        endTime: q.endTime
+      };
+      const merchantName = (q.merchantName || "").trim();
+      if (merchantName) {
+        para.merchantName = merchantName;
+      }
+      if (q.sourceType !== null && q.sourceType !== undefined && q.sourceType !== "") {
+        para.sourceType = Number(q.sourceType);
+      }
+      return para;
+    },
     changeTime() {
       console.log(this.time);
       this.listQuery.startTime = this.time[0];
@@ -264,6 +324,8 @@ export default {
         parkingLotName: "", //停车场名
         masterName: "", //车主姓名
         licensePlate: "", //车牌号
+        merchantName: "",
+        sourceType: null,
         startTime: "", //开始时间
         endTime: "" //结束时间
       };
@@ -353,7 +415,7 @@ export default {
         });
     },
     //导入
-    toImport(data) {
+    toImport() {
       // let formData = new FormData();
       // formData.append("file", data.file);
       // this.upLoadingShow = true;
@@ -377,7 +439,7 @@ export default {
     },
     //获取数据列表
     getList() {
-      let para = this.listQuery;
+      const para = this.buildListParams();
       internalCarList(para)
         .then(response => {
           this.list = response.rows;

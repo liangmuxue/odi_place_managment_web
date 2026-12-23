@@ -306,11 +306,24 @@ export default {
 
 ::v-deep .el-transfer-panel__body {
   height: calc(100% - 40px) !important;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+::v-deep .el-transfer-panel__filter {
+  flex-shrink: 0;
 }
 
 ::v-deep .el-transfer-panel__list {
-  height: calc(100% - 26px) !important;
+  flex: 1;
+  min-height: 0;
+  height: auto !important;
+  overflow-x: hidden;
   overflow-y: auto;
+  box-sizing: border-box;
+  padding-bottom: 8px;
 }
 
 ::v-deep .el-transfer-panel:first-child .el-transfer-panel__list {

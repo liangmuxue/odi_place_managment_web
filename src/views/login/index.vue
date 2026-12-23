@@ -85,6 +85,7 @@
 // import SocialSign from "./components/SocialSignin";
 import { setToken, removeToken } from "@/utils/auth";
 import { resetRouter } from "@/router";
+import { loginDebug } from "@/utils/login-debug";
 
 export default {
   name: "Login",
@@ -252,19 +253,16 @@ export default {
           this.$store
             .dispatch("user/login", form) //将form传入store--user中的login方法
             .then(() => {
-              console.log("login ok"); //点击登录之后，在加载router之前会触发permission中的router.beforeEach周期
-              this.$router.push({
-                // path: this.redirect || "/",
-                path: "/",
-                query: this.otherQuery
-              }); //登录成功，向首页跳转
+              const target = this.redirect || "/homePage";
+              loginDebug("login dispatch ok, navigating", { target });
               this.loading = false;
-              setTimeout(() => {
-                location.reload();
-              }, 300);
+              this.$router.push({
+                path: target,
+                query: this.otherQuery
+              });
             })
-            .catch(() => {
-              console.log("login fail");
+            .catch((err) => {
+              loginDebug("login dispatch fail", err);
               this.loading = false;
             });
         } else {
